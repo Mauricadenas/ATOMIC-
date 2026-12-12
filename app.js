@@ -21,12 +21,12 @@ const fdate=s=>{const[y,m,d]=s.split('-');return d+'/'+m+'/'+y.slice(2)};
 const daysAgo=s=>Math.round((pdate(today())-pdate(s))/864e5);
 const r25=x=>Math.round(x/2.5)*2.5;
 const nf=x=>(+x).toLocaleString('es-AR');
-const allMoves=()=>MOVES.map(m=>({id:m[0],name:m[1],type:m[2],g:m[3]})).concat(st.custom.map(c=>({...c,g:'c'})));
+const allMoves=()=>MOVES.map(m=>({id:m[0],name:m[1],type:m[2],g:m[3]})).concat((st.shared||[]).map(c=>({...c,shared:true})),st.custom.map(c=>({...c,g:c.g||'c'})));
 const mv=id=>allMoves().find(m=>m.id===id);
 const hi=t=>t!=='time';
 const est=e=>{const r=e.r||1;return r===1?e.v:e.v*(1+r/30)};
 const score=(e,m)=>m.type==='kg'?est(e):e.v;
-const fmt=(v,t)=>t==='kg'?nf(Math.round(v*2)/2)+' kg':t==='reps'?v+' reps':t==='rr'?Math.floor(v/100)+' r + '+(v%100):(Math.floor(v/60)+':'+pad(v%60));
+const fmt=(v,t)=>t==='kg'?nf(Math.round(v*2)/2)+' kg':t==='reps'?v+' reps':t==='cm'?nf(v)+' cm':t==='m'?nf(v)+' m':t==='rr'?Math.floor(v/100)+' r + '+(v%100):(Math.floor(v/60)+':'+pad(v%60));
 const fmtE=(e,m)=>m.type==='kg'?nf(e.v)+' kg'+((e.r||1)>1?' × '+e.r:''):fmt(e.v,m.type);
 const of=id=>st.entries.filter(e=>e.mov===id).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts);
 const better=(m,a,b)=>hi(m.type)?score(a,m)>score(b,m):score(a,m)<score(b,m);
@@ -161,32 +161,36 @@ function grid(){
   const ms=allMoves().filter(m=>m.g===tab);
   let h=ms.map(m=>{const b=bestOf(m),l=of(m.id);let v='';if(b){v=m.type==='kg'?fmt(est(b),'kg'):fmt(b.v,m.type)}
     return `<button class="card${b?' has':''}" data-id="${esc(m.id)}"><span class="t">${esc(m.name)}${b&&m.type==='kg'&&(b.r||1)>1?' <small style="font-weight:400;color:var(--mut)">RM est.</small>':''}</span>${b?`<span class="v">${v}</span><span class="d">${l.length} ${l.length===1?'marca':'marcas'} · última ${fdate(l[l.length-1].date)}</span>`:'<span class="v e">Sin marca</span><span class="d">Tocá para anotar</span>'}</button>`}).join('');
-  if(tab==='c')h+=`<button class="card" data-new="1"><span class="t">Agregar movimiento</span><span class="v e">+ Nuevo</span><span class="d">Ej: hip thrust, remo</span></button>`;
+  const NL={f:['Agregar ejercicio','Ej: remo con barra'],b:['Agregar benchmark','Ej: Cindy, Isabel'],p:['Agregar prueba','Ej: 1000 m remo, salto largo'],c:['Agregar movimiento','Ej: remo, plancha']}[tab];
+  h+=`<button class="card" data-new="1"><span class="t">${NL[0]}</span><span class="v e">+ Nuevo</span><span class="d">${NL[1]}</span></button>`;
   $('grid').innerHTML=h;
-  $('grid').querySelectorAll('.card').forEach(c=>c.onclick=()=>{if(c.dataset.new)openAdd('__new');else{const m=mv(c.dataset.id);of(m.id).length?openDet(m.id):openAdd(m.id)}});
+  $('grid').querySelectorAll('.card').forEach(c=>c.onclick=()=>{if(c.dataset.new){NEWG=tab;openAdd('__new')}else{const m=mv(c.dataset.id);of(m.id).length?openDet(m.id):openAdd(m.id)}});
 }
+let NEWG='c';
 function movOpts(sel){return GROUPS.map(g=>{const ms=allMoves().filter(m=>m.g===g[0]);const o=ms.map(m=>`<option value="${esc(m.id)}"${m.id===sel?' selected':''}>${esc(m.name)}</option>`).join('');return g[0]==='c'?`<optgroup label="Mías">${o}<option value="__new"${sel==='__new'?' selected':''}>+ Movimiento nuevo…</option></optgroup>`:`<optgroup label="${g[1]}">${o}</optgroup>`}).join('')}
 function valFields(reps){
-  const id=$('fMov').value,isNew=id==='__new';$('newWrap').hidden=!isNew;$('newTypeWrap').hidden=!isNew;
-  const t=isNew?$('fNewType').value:mv(id).type,g=isNew?'c':mv(id).g;$('rxWrap').hidden=g!=='b';
+  const id=$('fMov').value,isNew=id==='__new';$('newWrap').hidden=!isNew;$('newTypeWrap').hidden=!isNew;$('newGWrap').hidden=!isNew;if(isNew&&!$('fNewG').dataset.set){$('fNewG').value=NEWG;$('fNewG').dataset.set=1}$('allWrap').style.display=isNew&&PROF?'block':'none';
+  const t=isNew?$('fNewType').value:mv(id).type,g=isNew?$('fNewG').value:mv(id).g;$('rxWrap').hidden=g!=='b';
   const n=(i,l,ph,stp,val)=>`<label>${l}<input id="${i}" type="number" inputmode="${stp?'decimal':'numeric'}" min="0" step="${stp||1}" placeholder="${ph}"${val?` value="${val}"`:''}></label>`;
-  $('fVal').innerHTML=t==='kg'?`<div class="two">${n('v1','Peso (kg)','Ej: 60','0.5')}${n('v2','Repeticiones','1','',reps||1)}</div><div style="font-size:13px;color:var(--mut)">Si hiciste más de 1 repetición, la app estima tu RM.</div>`:t==='reps'?n('v1','Repeticiones','Ej: 12'):t==='rr'?`<div class="two">${n('v1','Rondas','Ej: 14')}${n('v2','Reps extra','Ej: 7')}</div>`:`<div class="two">${n('v1','Minutos','Ej: 7')}${n('v2','Segundos','Ej: 35')}</div>`;
+  $('fVal').innerHTML=t==='kg'?`<div class="two">${n('v1','Peso (kg)','Ej: 60','0.5')}${n('v2','Repeticiones','1','',reps||1)}</div><div style="font-size:13px;color:var(--mut)">Si hiciste más de 1 repetición, la app estima tu RM.</div>`:t==='reps'?n('v1','Repeticiones','Ej: 12'):t==='cm'?n('v1','Centímetros','Ej: 230','0.5'):t==='m'?n('v1','Metros','Ej: 2500','0.1'):t==='rr'?`<div class="two">${n('v1','Rondas','Ej: 14')}${n('v2','Reps extra','Ej: 7')}</div>`:`<div class="two">${n('v1','Minutos','Ej: 7')}${n('v2','Segundos','Ej: 35')}</div>`;
 }
 function setRx(v){rx=v;$('rxY').setAttribute('aria-pressed',v);$('rxN').setAttribute('aria-pressed',!v)}
 function setWrx(v){wrx=v;$('wrxY').setAttribute('aria-pressed',v);$('wrxN').setAttribute('aria-pressed',!v)}
 function openAdd(id,reps,date){
-  $('fMov').innerHTML=movOpts(id||cur||'bs');$('fDate').value=date&&date<=today()?date:today();$('fNote').value='';$('fNewName').value='';$('fErr').textContent='';setRx(true);valFields(reps);
+  $('fMov').innerHTML=movOpts(id||cur||'bs');$('fDate').value=date&&date<=today()?date:today();$('fNote').value='';$('fNewName').value='';$('fNewG').dataset.set='';$('fAll').checked=false;$('fErr').textContent='';setRx(true);valFields(reps);
   $('detSheet').hidden=true;$('addSheet').hidden=false;setTimeout(()=>{const v=$('v1');if(v&&id!=='__new')v.focus()},50);
 }
 $('rxY').onclick=()=>setRx(true);$('rxN').onclick=()=>setRx(false);$('wrxY').onclick=()=>setWrx(true);$('wrxN').onclick=()=>setWrx(false);
-$('fMov').onchange=()=>valFields();$('fNewType').onchange=()=>valFields();
-$('addForm').onsubmit=e=>{
+$('fMov').onchange=()=>valFields();$('fNewType').onchange=()=>valFields();$('fNewG').onchange=()=>valFields();
+$('addForm').onsubmit=async e=>{
   e.preventDefault();let id=$('fMov').value,m;
   if(id==='__new'){const nm=$('fNewName').value.trim();if(!nm){$('fErr').textContent='Poné el nombre del movimiento.';return}
-    const c={id:'c'+Date.now(),name:nm,type:$('fNewType').value};st.custom.push(c);id=c.id}
+    const c={id:'c'+Date.now(),name:nm,type:$('fNewType').value,g:$('fNewG').value};
+    if(PROF&&$('fAll').checked){c.id='s'+Date.now();$('fErr').textContent='Guardando para todos…';try{await saveShared(c);$('fErr').textContent=''}catch(err){$('fErr').textContent=err.message||'No se pudo guardar para todos.';return}}
+    else st.custom.push(c);id=c.id}
   m=mv(id);
   const a=parseFloat($('v1').value),b=$('v2')?parseFloat($('v2').value)||0:0;let v,r;
-  if(m.type==='kg'){v=a;r=Math.max(1,Math.round(b)||1)}else if(m.type==='reps')v=a;else if(m.type==='rr')v=(a||0)*100+Math.min(99,Math.round(b));else v=Math.round((a||0)*60+b);
+  if(m.type==='kg'){v=a;r=Math.max(1,Math.round(b)||1)}else if(m.type==='reps'||m.type==='cm'||m.type==='m')v=a;else if(m.type==='rr')v=(a||0)*100+Math.min(99,Math.round(b));else v=Math.round((a||0)*60+b);
   if(!(v>0)){$('fErr').textContent='Falta cargar la marca.';return}
   const before=unlocked(),prev=bestOf(m);
   const en={id:'e'+Date.now(),mov:id,date:$('fDate').value||today(),v,note:$('fNote').value.trim(),ts:Date.now()};if(r)en.r=r;if(m.g==='b')en.rx=rx;
@@ -381,7 +385,8 @@ async function encT(text,code){const s=crypto.getRandomValues(new Uint8Array(16)
   const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:150000,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['encrypt']);
   const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(text));return{s:ab(s),iv:ab(iv),ct:ab(ct)}}
 async function loadCambios(force){if(CAMB&&!force)return CAMB;
-  try{const r=await fetch('https://raw.githubusercontent.com/'+REPO+'/main/cambios.json?t='+Date.now(),{cache:'no-store'});CAMB=r.ok?await r.json():{}}catch(e){CAMB=CAMB||{}}return CAMB}
+  try{const r=await fetch('https://raw.githubusercontent.com/'+REPO+'/main/cambios.json?t='+Date.now(),{cache:'no-store'});CAMB=r.ok?await r.json():{}}catch(e){CAMB=CAMB||{}}
+  if(Array.isArray(CAMB.pruebas)&&JSON.stringify(CAMB.pruebas)!==JSON.stringify(st.shared||[])){st.shared=CAMB.pruebas;save();try{grid()}catch(e){}}return CAMB}
 function setCL(key,txt){const[d,c]=key.split('|');if(!(key in ORIG))ORIG[key]=CL[d]&&CL[d][c]!==undefined?CL[d][c]:null;
   if(txt==null){if(ORIG[key]==null){if(CL[d])delete CL[d][c]}else (CL[d]=CL[d]||{})[c]=ORIG[key]}else (CL[d]=CL[d]||{})[c]=txt}
 async function applyCambios(){const cb=await loadCambios();let ch=false;
@@ -391,6 +396,16 @@ async function applyCambios(){const cb=await loadCambios();let ch=false;
 const keyGroups=key=>{const[d,c]=key.split('|'),mo=d.slice(0,7);return ENC.filter(g=>g.id.startsWith(mo)&&(c==='PLAN'?g.id.endsWith('-plan'):true)&&(g.keys.includes(key)||(c==='PLAN'?g.id.endsWith('-plan'):g.id.endsWith('-clase'))))};
 async function gh(path,opt){opt=opt||{};opt.headers=Object.assign({'Authorization':'Bearer '+PROF.token,'Accept':'application/vnd.github+json'},opt.headers||{});
   const r=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+path,opt);if(r.status===401||r.status===403)throw new Error('La llave de GitHub venció o no tiene permiso. Avisale a Mauricio.');return r}
+async function ghUpdate(mut,msg){
+  for(let intento=0;intento<3;intento++){
+    const r=await gh('cambios.json?ref=main&t='+Date.now(),{cache:'no-store'});let cur={},sha;
+    if(r.ok){const j=await r.json();sha=j.sha;try{cur=JSON.parse(b64d(j.content))}catch(e){cur={}}}else if(r.status!==404)throw new Error('No se pudo leer de GitHub ('+r.status+').');
+    await mut(cur);const body={message:msg,content:b64e(JSON.stringify(cur,null,1)),branch:'main'};if(sha)body.sha=sha;
+    const w=await gh('cambios.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(w.ok){CAMB=cur;return cur}
+    if(w.status!==409&&w.status!==422)throw new Error('GitHub no dejó guardar ('+w.status+').')}
+  throw new Error('Otro profe estaba guardando al mismo tiempo. Probá de nuevo.')}
+async function saveShared(c){await ghUpdate(cur=>{cur.pruebas=(cur.pruebas||[]).filter(x=>x.id!==c.id);cur.pruebas.push(c)},'Profe: agrega '+c.name);st.shared=CAMB.pruebas;save()}
 async function saveCambio(key,txt){
   const gs=keyGroups(key);if(!gs.length)throw new Error('Ese mes todavía no tiene clases cargadas.');
   for(let intento=0;intento<3;intento++){
@@ -424,7 +439,7 @@ $('pcX').onclick=()=>$('pcSheet').hidden=true;
 $('pcF').onsubmit=async e=>{e.preventDefault();const c=normC($('pcI').value);if(!c){$('pcE').textContent='Escribí el código de profe.';return}$('pcE').textContent='Revisando…';
   if(await profOpen(c)){st.profe=c;save();$('pcSheet').hidden=true;renderDay();toast('Entraste al modo profe.')}else $('pcE').textContent='Código incorrecto.'};
 if(st.profe)profOpen(st.profe).then(ok=>{if(!ok){delete st.profe;save()}else renderDay()});
-else if(st.codes.length)setTimeout(()=>applyCambios().catch(()=>{}),0);
+else setTimeout(()=>applyCambios().catch(()=>{}),0);
 
 function refresh(){[tabs,grid,calcInit,wa,wods,badges,alerts,renderDay].forEach(function(f){try{f()}catch(e){showErr((f.name||'')+': '+e.message)}})}
 if(st.codes.length)unlock(st.codes);

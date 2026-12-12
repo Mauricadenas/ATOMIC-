@@ -62,7 +62,7 @@ window.addEventListener('unhandledrejection',function(e){showErr('Promesa: '+(e.
 </style>
 <header class="top"><div class="in" style="flex-direction:column;gap:4px;text-align:center">
 <div class="lgw" role="img" aria-label="Atomic Training Center"><div class="lga"><img src="logo-atomo.png" alt=""><i class="bol b1"></i><i class="bol b2"></i></div><img src="logo-palabra.png" alt="" class="lgp"></div>
-<div class="sub" id="hello">Mis marcas</div><div style="font-size:12px;color:#8a877c">versión 18</div>
+<div class="sub" id="hello">Mis marcas</div><div style="font-size:12px;color:#8a877c">versión 19</div>
 </div></header>
 
 <style>
@@ -270,8 +270,10 @@ textarea{width:100%;min-height:90px;border-radius:10px;border:1px solid var(--li
 <div class="ph"><h2 id="addT">Anotar marca</h2><button id="addX" aria-label="Cerrar">✕</button></div>
 <form class="f" id="addForm">
 <label>Movimiento<select id="fMov"></select></label>
-<label id="newWrap" hidden>Nombre del movimiento nuevo<input id="fNewName" maxlength="40" placeholder="Ej: Hip thrust"></label>
-<label id="newTypeWrap" hidden>Se mide en<select id="fNewType"><option value="kg">Kilos</option><option value="reps">Repeticiones</option><option value="time">Tiempo (menos es mejor)</option><option value="hold">Tiempo (más es mejor)</option></select></label>
+<label id="newWrap" hidden>Nombre del movimiento nuevo<input id="fNewName" maxlength="40" placeholder="Ej: Remo 1000 m"></label>
+<label id="newGWrap" hidden>Sección<select id="fNewG"><option value="f">Fuerza</option><option value="b">Benchmarks</option><option value="p">Pruebas</option><option value="c">Mías</option></select></label>
+<label id="allWrap" hidden><input type="checkbox" id="fAll" style="width:auto;margin-right:8px">Agregarla para todos los alumnos (profe)</label>
+<label id="newTypeWrap" hidden>Se mide en<select id="fNewType"><option value="kg">Kilos</option><option value="reps">Repeticiones</option><option value="cm">Centímetros (salto, alcance)</option><option value="m">Metros (distancia)</option><option value="time">Tiempo (menos es mejor)</option><option value="hold">Tiempo (más es mejor)</option></select></label>
 <label>Fecha<input id="fDate" type="date"></label>
 <div id="fVal"></div>
 <div id="rxWrap"><div style="font-weight:600;font-size:15px;margin-bottom:4px">¿Cómo lo hiciste?</div><div class="seg"><button type="button" id="rxY" aria-pressed="true">RX</button><button type="button" id="rxN" aria-pressed="false">Escalado</button></div></div>
