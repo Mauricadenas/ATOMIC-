@@ -47,25 +47,18 @@ window.addEventListener('unhandledrejection',function(e){showErr('Promesa: '+(e.
 .brand{font-family:Oswald,Impact,sans-serif;font-weight:700;font-size:32px;color:var(--gold);line-height:1}
 .sub{font-size:15px;color:#c9c5b8}
 .lgw{position:relative;width:190px;height:190px;margin:-10px auto -14px}
-.lgi{width:190px;height:190px;display:block;animation:lgIn .9s cubic-bezier(.2,1.4,.4,1) both}
-.orb{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;animation:orbOut .6s ease 2.6s forwards}
-@keyframes lgIn{0%{opacity:0;transform:scale(.55) rotate(-25deg)}100%{opacity:1;transform:none}}
-@keyframes orbOut{to{opacity:0;visibility:hidden}}
-@media (prefers-reduced-motion:reduce){.lgi{animation:none}.orb{display:none}}
+.lgw img{position:absolute;inset:0;width:190px;height:190px;display:block}
+.lga{animation:atIn .35s ease-out both,atHit .45s ease-out .78s}
+.lgp{animation:pDrop .5s cubic-bezier(.55,0,1,.45) .3s both,pSquash .5s ease-out .8s}
+@keyframes atIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@keyframes pDrop{0%{transform:translateY(-110vh)}100%{transform:none}}
+@keyframes pSquash{0%{transform:scale(1.12,.82)}35%{transform:scale(.95,1.06) translateY(-6px)}65%{transform:scale(1.02,.98)}100%{transform:none}}
+@keyframes atHit{0%{transform:translateY(6px) scale(1.04)}25%{transform:translate(-3px,-2px)}50%{transform:translate(3px,1px)}75%{transform:translate(-1px,0)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.lga,.lgp{animation:none}}
 </style>
 <header class="top"><div class="in" style="flex-direction:column;gap:4px;text-align:center">
-<div class="lgw"><img src="logo.png" alt="Atomic Training Center" width="190" height="190" class="lgi">
-<svg class="orb" viewBox="0 0 190 190" aria-hidden="true">
-<defs><filter id="gl" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-<path id="o1" d="M5,95 a86,34 0 1,0 172,0 a86,34 0 1,0 -172,0" transform="rotate(-32 91 95)"/>
-<path id="o2" d="M5,95 a86,34 0 1,0 172,0 a86,34 0 1,0 -172,0" transform="rotate(32 91 95)"/>
-<path id="o3" d="M5,95 a86,34 0 1,0 172,0 a86,34 0 1,0 -172,0" transform="rotate(78 93 97)"/></defs>
-<g filter="url(#gl)" fill="#ffd84a">
-<circle r="5.5"><animateMotion dur="1.2s" repeatCount="indefinite"><mpath href="#o1"/></animateMotion></circle>
-<circle r="5.5"><animateMotion dur="1.2s" begin="-0.4s" repeatCount="indefinite"><mpath href="#o2"/></animateMotion></circle>
-<circle r="5.5"><animateMotion dur="1.2s" begin="-0.8s" repeatCount="indefinite"><mpath href="#o3"/></animateMotion></circle>
-</g></svg></div>
-<div class="sub" id="hello">Mis marcas</div><div style="font-size:12px;color:#8a877c">versión 15</div>
+<div class="lgw" role="img" aria-label="Atomic Training Center"><img src="logo-atomo.png" alt="" class="lga"><img src="logo-palabra.png" alt="" class="lgp"></div>
+<div class="sub" id="hello">Mis marcas</div><div style="font-size:12px;color:#8a877c">versión 16</div>
 </div></header>
 
 <style>
