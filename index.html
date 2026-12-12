@@ -62,7 +62,7 @@ window.addEventListener('unhandledrejection',function(e){showErr('Promesa: '+(e.
 </style>
 <header class="top"><div class="in" style="flex-direction:column;gap:4px;text-align:center">
 <div class="lgw" role="img" aria-label="Atomic Training Center"><div class="lga"><img src="logo-atomo.png" alt=""><i class="bol b1"></i><i class="bol b2"></i></div><img src="logo-palabra.png" alt="" class="lgp"></div>
-<div class="sub" id="hello">Mis marcas</div><div style="font-size:12px;color:#8a877c">versión 17</div>
+<div class="sub" id="hello">Mis marcas</div><div style="font-size:12px;color:#8a877c">versión 18</div>
 </div></header>
 
 <style>
@@ -117,6 +117,7 @@ window.addEventListener('unhandledrejection',function(e){showErr('Promesa: '+(e.
 <div class="day"><button id="prevD" aria-label="Día anterior">‹</button><h2 id="dayT"></h2><button id="nextD" aria-label="Día siguiente">›</button></div>
 <div class="ctabs" id="ctabs"></div>
 <div id="clsBox"></div>
+<div style="text-align:right;margin-top:6px"><button id="profBtn" style="background:none;border:0;color:var(--mut);font-size:13px;padding:4px 6px;text-decoration:underline">Profe</button></div>
 </section>
 
 <style>
@@ -253,6 +254,18 @@ textarea{width:100%;min-height:90px;border-radius:10px;border:1px solid var(--li
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;border:2px solid var(--gold);border-radius:14px;padding:12px 16px;z-index:20;max-width:92vw;font-size:15px}
 .toast[hidden]{display:none}
 </style>
+<div class="sheet" id="pcSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="pcT">
+<div class="ph"><h2 id="pcT">Modo profe</h2><button id="pcX" aria-label="Cerrar">✕</button></div>
+<p>Solo para los profes de Atomic. Escribí tu código.</p>
+<form id="pcF" style="display:flex;gap:8px"><input id="pcI" autocomplete="off" autocapitalize="characters" placeholder="Código de profe" style="flex:1;font-size:18px;text-transform:uppercase"><button class="pri" type="submit" style="background:var(--gold);color:#111;border:0;font-weight:700">Entrar</button></form>
+<div id="pcE" style="color:var(--bad);font-size:14px;margin-top:6px" role="alert"></div></div></div>
+<div class="sheet" id="peSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="peT">
+<div class="ph"><h2 id="peT">Editar clase</h2><button id="peX" aria-label="Cerrar">✕</button></div>
+<p style="font-size:14px;color:var(--mut);margin-top:0">Escribila igual que en la pizarra. Los títulos en mayúscula (WARM UP, FUERZA, WOD…) se ven resaltados.</p>
+<textarea id="peTxt" aria-label="Texto de la clase" style="width:100%;min-height:52vh;font:15px/1.45 ui-monospace,Menlo,monospace;box-sizing:border-box"></textarea>
+<div id="peMsg" style="font-size:14px;margin:6px 0;color:var(--bad)" role="status"></div>
+<div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="save" id="peSave" style="flex:1">Guardar</button><button id="peOrig" style="flex:1">Volver a la original</button></div>
+</div></div>
 <div class="sheet" id="addSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="addT">
 <div class="ph"><h2 id="addT">Anotar marca</h2><button id="addX" aria-label="Cerrar">✕</button></div>
 <form class="f" id="addForm">
@@ -332,6 +345,7 @@ textarea{width:100%;min-height:90px;border-radius:10px;border:1px solid var(--li
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="clases.js"></script>
+<script src="profe.js"></script>
 <script src="app.js"></script>
 <script src="extra.js"></script>
 </body>

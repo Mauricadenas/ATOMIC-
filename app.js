@@ -47,7 +47,9 @@ const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function tryOpen(g,code){try{const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(normC(code)),'PBKDF2',false,['deriveKey']);
   const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(g.s),iterations:150000,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
   const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(g.iv)},k,ub(g.ct));return new TextDecoder().decode(p)}catch(e){return null}}
-async function unlock(codes){let n=0;for(const g of ENC){if(OPEN.has(g.id))continue;for(const c of codes){const t=await tryOpen(g,c);if(t!=null){parseCL(t);OPEN.add(g.id);n++;break}}}
+const GC={};
+async function unlock(codes){let n=0;for(const g of ENC){if(OPEN.has(g.id))continue;for(const c of codes){const t=await tryOpen(g,c);if(t!=null){parseCL(t);OPEN.add(g.id);GC[g.id]=normC(c);n++;break}}}
+  if(n){try{await applyCambios()}catch(e){}}
   if(n){DATES=Object.keys(CL).sort();try{renderDay()}catch(e){}}return n}
 const lockedFor=(d,t)=>ENC.some(g=>!OPEN.has(g.id)&&g.keys.includes(d+'|'+t));
 function codeBox(p){return `<div class="empty" style="text-align:left"><b style="display:block;color:var(--gold);font-size:17px;margin-bottom:4px">${p?'Plan personalizado':'Clase con código'}</b>${p?'Esta es la planificación personalizada de atleta. Si ya la pagás, escribí tu código del plan. Si te interesa sumarte, consultale al profe.':'Para ver las clases escribí el código del mes. Te lo pasa el profe cuando pagás la cuota.'}
@@ -69,7 +71,7 @@ function hl(txt){
     const k=l.match(/^VUELTA A LA CALMA ([ABC])$/);if(k)return `<b>${l}</b>\n<span class="calma">${esc((window.CALMA||{})[k[1]]||'')}</span>`;
     return /^(WARM UP|ENTRADA EN CALOR|OLY|GIMNASIA|SKILL|RUNNING|OPCIONAL|CONDITIONING|SEMANA \d|FUERZA|WOD|FINAL|ESTRUCTURA|TEST|BENCHMARK|CORE|TECNICA|[A-E]\) )/.test(l)?`<b>${l}</b>`:l}).join('\n');
 }
-const LIFTS=[[/back squat/,'bs'],[/front squat/,'fs'],[/deadlift/,'dl'],[/press estricto/,'sp'],[/push press/,'pp'],[/bench press/,'bp']];
+const LIFTS=[[/back squat/,'bs'],[/front squat/,'fs'],[/overhead squat/,'ohs'],[/sumo/,'sdl'],[/hip thrust/,'ht'],[/deadlift/,'dl'],[/press estricto/,'sp'],[/push press/,'pp'],[/bench press/,'bp']];
 function strengthOf(txt){
   const ls=txt.split('\n');let on=false;
   for(const raw of ls){const l=raw.toLowerCase().trim();
@@ -110,9 +112,10 @@ const BENCH=[[/"CINDY"/,'cindy'],[/"HELEN"/,'helen'],[/"KAREN"/,'karen'],[/"FRAN
 function renderDay(){
   const c=CL[cday];const i=DATES.indexOf(cday);
   const d=pdate(cday);$('dayT').textContent=(cday===today()?'Hoy · ':'')+DIAS[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1);
-  $('prevD').disabled=i<=0&&!(i<0&&DATES.some(x=>x<cday));$('nextD').disabled=!DATES.some(x=>x>cday&&x<=today());
+  $('prevD').disabled=i<=0&&!(i<0&&DATES.some(x=>x<cday));$('nextD').disabled=!DATES.some(x=>x>cday&&(PROF||x<=today()));
   $('ctabs').innerHTML=CTABS.map(t=>`<button data-t="${t}" aria-pressed="${t===ctab}">${tabName(t)}</button>`).join('');
   $('ctabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ctab=b.dataset.t;st.ctab=ctab;save();renderDay()});
+  try{profBar()}catch(e){}
   if((!c||!c[ctab])&&lockedFor(cday,ctab)){$('clsBox').innerHTML=codeBox(ctab==='PLAN');bindCode();return}
   if(!c||!c[ctab]){$('clsBox').innerHTML=`<div class="empty">${cday===today()?'Hoy no hay clase cargada. La clase de cada día aparece ese mismo día.':'No hay clase cargada para este día.'}</div>`;return}
   const txt=c[ctab],s=strengthOf(txt);
@@ -129,7 +132,7 @@ function renderDay(){
   $('clsBox').querySelector('[data-wod]').onclick=openWod;
 }
 $('prevD').onclick=()=>{const p=DATES.filter(x=>x<cday);if(p.length){cday=p[p.length-1];renderDay()}};
-$('nextD').onclick=()=>{const n=DATES.find(x=>x>cday&&x<=today());if(n){cday=n;renderDay()}};
+$('nextD').onclick=()=>{const n=DATES.find(x=>x>cday&&(PROF||x<=today()));if(n){cday=n;renderDay()}};
 
 /* ---------- perfil y avisos ---------- */
 function seg(id,val,cb){$(id).querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(val)===b.dataset.v);b.onclick=()=>cb(+b.dataset.v)})}
@@ -366,6 +369,62 @@ function timersOf(txt){const out=[],seen=new Set(),add=(l,c)=>{if(!seen.has(l)){
     else if(m=l.match(/Time cap: (\d+)/i))add(`For Time (cap ${m[1]}')`,{m:'ft',cap:+m[1]});
     else if(/^(\d+ rondas )?For Time:?$/i.test(l)&&!/cap/i.test(txt))add('For Time',{m:'ft',cap:0});
   });return out}
+
+/* ---------- modo profe ---------- */
+let PROF=null;const ORIG={};let CAMB=null;
+const REPO='Mauricadenas/ATOMIC-';
+const b64e=s=>{const u=new TextEncoder().encode(s);let b='';u.forEach(x=>b+=String.fromCharCode(x));return btoa(b)};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const ab=u=>{let b='';new Uint8Array(u).forEach(x=>b+=String.fromCharCode(x));return btoa(b)};
+async function encT(text,code){const s=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(normC(code)),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:150000,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['encrypt']);
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(text));return{s:ab(s),iv:ab(iv),ct:ab(ct)}}
+async function loadCambios(force){if(CAMB&&!force)return CAMB;
+  try{const r=await fetch('https://raw.githubusercontent.com/'+REPO+'/main/cambios.json?t='+Date.now(),{cache:'no-store'});CAMB=r.ok?await r.json():{}}catch(e){CAMB=CAMB||{}}return CAMB}
+function setCL(key,txt){const[d,c]=key.split('|');if(!(key in ORIG))ORIG[key]=CL[d]&&CL[d][c]!==undefined?CL[d][c]:null;
+  if(txt==null){if(ORIG[key]==null){if(CL[d])delete CL[d][c]}else (CL[d]=CL[d]||{})[c]=ORIG[key]}else (CL[d]=CL[d]||{})[c]=txt}
+async function applyCambios(){const cb=await loadCambios();let ch=false;
+  for(const gid of Object.keys(cb||{})){const code=GC[gid];if(!code)continue;const t=await tryOpen(cb[gid],code);if(t==null)continue;
+    let m={};try{m=JSON.parse(t)}catch(e){}for(const k of Object.keys(m)){setCL(k,m[k]);ch=true}}
+  if(ch){DATES=Object.keys(CL).sort();try{renderDay()}catch(e){}}}
+const keyGroups=key=>{const[d,c]=key.split('|'),mo=d.slice(0,7);return ENC.filter(g=>g.id.startsWith(mo)&&(c==='PLAN'?g.id.endsWith('-plan'):true)&&(g.keys.includes(key)||(c==='PLAN'?g.id.endsWith('-plan'):g.id.endsWith('-clase'))))};
+async function gh(path,opt){opt=opt||{};opt.headers=Object.assign({'Authorization':'Bearer '+PROF.token,'Accept':'application/vnd.github+json'},opt.headers||{});
+  const r=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+path,opt);if(r.status===401||r.status===403)throw new Error('La llave de GitHub venció o no tiene permiso. Avisale a Mauricio.');return r}
+async function saveCambio(key,txt){
+  const gs=keyGroups(key);if(!gs.length)throw new Error('Ese mes todavía no tiene clases cargadas.');
+  for(let intento=0;intento<3;intento++){
+    const r=await gh('cambios.json?ref=main&t='+Date.now(),{cache:'no-store'});let cur={},sha;
+    if(r.ok){const j=await r.json();sha=j.sha;try{cur=JSON.parse(b64d(j.content))}catch(e){cur={}}}else if(r.status!==404)throw new Error('No se pudo leer de GitHub ('+r.status+').');
+    for(const g of gs){const code=PROF.codes[g.id];if(!code)continue;let m={};if(cur[g.id]){const t=await tryOpen(cur[g.id],code);if(t)try{m=JSON.parse(t)}catch(e){}}
+      if(txt==null)delete m[key];else m[key]=txt;
+      if(Object.keys(m).length)cur[g.id]=await encT(JSON.stringify(m),code);else delete cur[g.id]}
+    const body={message:(txt==null?'Profe: vuelve a la original ':'Profe: cambia ')+key,content:b64e(JSON.stringify(cur,null,1)),branch:'main'};if(sha)body.sha=sha;
+    const w=await gh('cambios.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(w.ok){CAMB=cur;setCL(key,txt);DATES=Object.keys(CL).sort();return}
+    if(w.status!==409&&w.status!==422)throw new Error('GitHub no dejó guardar ('+w.status+').')}
+  throw new Error('Otro profe estaba guardando al mismo tiempo. Probá de nuevo.')}
+async function profOpen(code){const e=window.PROFE_ENC;if(!e)return false;const t=await tryOpen(e,code);if(t==null)return false;
+  PROF=JSON.parse(t);await unlock(Object.values(PROF.codes));await applyCambios();return true}
+function profBar(){let b=$('profBar');if(!b){b=document.createElement('div');b.id='profBar';$('clsBox').parentNode.insertBefore(b,$('clsBox'))}
+  if(!PROF){b.innerHTML='';return}
+  const key=cday+'|'+ctab,has=CL[cday]&&CL[cday][ctab]!=null,mod=key in ORIG&&ORIG[key]!==(CL[cday]||{})[ctab];
+  b.innerHTML=`<div class="alert" style="margin:0 0 10px"><b>Modo profe${mod?' · clase cambiada':''}</b>Podés ver todos los días con las flechas y editar la clase.<div class="row" style="margin-top:8px"><button class="pri" id="pEdit">${has?'Editar esta clase':'Cargar clase'}</button><button id="pOut">Salir del modo profe</button></div></div>`;
+  $('pEdit').onclick=()=>openEdit(key);$('pOut').onclick=()=>{PROF=null;delete st.profe;save();renderDay();toast('Saliste del modo profe.')}}
+function openEdit(key){const[d,c]=key.split('|');const cur=(CL[d]||{})[c]||'';const mod=key in ORIG&&ORIG[key]!==cur;
+  $('peT').textContent=tabName(c)+' · '+DIAS[pdate(d).getDay()]+' '+pdate(d).getDate()+'/'+(pdate(d).getMonth()+1);
+  $('peTxt').value=cur;$('peMsg').textContent='';$('peOrig').hidden=!mod;$('peSheet').hidden=false;$('peSheet').dataset.k=key}
+async function doSave(txt){const key=$('peSheet').dataset.k;$('peMsg').textContent='Guardando…';$('peSave').disabled=$('peOrig').disabled=true;
+  try{await saveCambio(key,txt);$('peSheet').hidden=true;renderDay();toast(txt==null?'Volvió a la clase original. Los alumnos lo ven en 1 o 2 minutos.':'¡Guardado! Los alumnos lo ven en 1 o 2 minutos.')}
+  catch(e){$('peMsg').textContent=e.message||'No se pudo guardar.'}finally{$('peSave').disabled=$('peOrig').disabled=false}}
+$('peSave').onclick=()=>{const t=$('peTxt').value.replace(/\r/g,'').trim();if(!t){$('peMsg').textContent='La clase no puede quedar vacía.';return}doSave(t)};
+$('peOrig').onclick=()=>doSave(null);$('peX').onclick=()=>$('peSheet').hidden=true;
+$('profBtn').onclick=()=>{if(PROF){toast('Ya estás en modo profe.');return}$('pcI').value='';$('pcE').textContent='';$('pcSheet').hidden=false;setTimeout(()=>$('pcI').focus(),50)};
+$('pcX').onclick=()=>$('pcSheet').hidden=true;
+$('pcF').onsubmit=async e=>{e.preventDefault();const c=normC($('pcI').value);if(!c){$('pcE').textContent='Escribí el código de profe.';return}$('pcE').textContent='Revisando…';
+  if(await profOpen(c)){st.profe=c;save();$('pcSheet').hidden=true;renderDay();toast('Entraste al modo profe.')}else $('pcE').textContent='Código incorrecto.'};
+if(st.profe)profOpen(st.profe).then(ok=>{if(!ok){delete st.profe;save()}else renderDay()});
+else if(st.codes.length)setTimeout(()=>applyCambios().catch(()=>{}),0);
 
 function refresh(){[tabs,grid,calcInit,wa,wods,badges,alerts,renderDay].forEach(function(f){try{f()}catch(e){showErr((f.name||'')+': '+e.message)}})}
 if(st.codes.length)unlock(st.codes);
