@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mis marcas Atomic</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-title" content="Atomic">
+<meta name="claude:search" content="Una app de celular para los alumnos de un gimnasio de CrossFit: muestra la clase del día (Atomic, Metabolic o GAP) con los pesos según el nivel de cada uno y los kilos de fuerza calculados desde su RM. Cada alumno anota sus marcas y resultados de WOD, ve gráficos de progreso, gana logros y recibe avisos para volver a medirse. Suma un mesociclo de musculación de 4 semanas (tren superior, tren inferior, brazos y core) con series que cambian cada semana. Tiene fondo negro y amarillo dorado, como una pizarra de box.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: energético y directo, como la pizarra del box.
+   IDEA: la pizarra del box (WOD del día + PR board) en el bolsillo.
+   PICTURE: la clase de hoy arriba, con tus kilos marcados en amarillo.
+   COLOUR and TYPE: negro, amarillo dorado de Atomic, blanco; Oswald condensada + Barlow.
+   LAYOUT: una columna de celular; hoy, avisos, marcas, logros, herramientas. */
+:root{color-scheme:light dark;--bg:#f6f4ee;--card:#fff;--ink:#151513;--mut:#6a675e;--line:#e2ded2;--gold:#f5c518;--gold-ink:#8a6a00;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d0d0c;--card:#1a1a18;--ink:#f3f1ea;--mut:#a9a598;--line:#2c2b27;--gold-ink:#f5c518;--bad:#ff8a80}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--bg:#0d0d0c;--card:#1a1a18;--ink:#f3f1ea;--mut:#a9a598;--line:#2c2b27;--gold-ink:#f5c518;--bad:#ff8a80}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
+h1,h2,h3{font-family:Oswald,Impact,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 48px}
+.sec{margin-top:22px;padding:16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.sec h2{font-size:24px;margin-bottom:6px}.sec>p{margin:4px 0 12px;color:var(--mut);font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>
+window.__errs=[];function showErr(m){try{var b=document.getElementById('errBox');if(!b){window.__errs.push(m);return}b.style.display='block';b.appendChild(document.createTextNode('Error: '+m+'\n'))}catch(x){}}
+window.onerror=function(msg,src,line,col){showErr(msg+' (línea '+line+':'+col+')');};
+window.addEventListener('unhandledrejection',function(e){showErr('Promesa: '+(e.reason&&e.reason.message||e.reason))});
+</script>
+</head>
+<body>
+
+<style>
+.top{background:#0d0d0c;color:#f3f1ea;padding:20px 16px 22px;border-bottom:6px solid var(--gold)}
+.top .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.logo{flex:none;width:54px;height:54px}
+.brand{font-family:Oswald,Impact,sans-serif;font-weight:700;font-size:32px;color:var(--gold);line-height:1}
+.sub{font-size:15px;color:#c9c5b8}
+</style>
+<header class="top"><div class="in" style="flex-direction:column;gap:4px;text-align:center">
+<img src="logo.png" alt="Atomic Training Center" width="190" height="190" style="width:190px;height:190px;display:block;margin:-10px auto -14px">
+<div class="sub" id="hello">Mis marcas</div><div style="font-size:12px;color:#8a877c">versión 14</div>
+</div></header>
+
+<style>
+.prof{display:grid;gap:10px}
+.prof label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.prof input,.prof select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:0 6px}
+.seg button[aria-pressed=true]{background:var(--gold);color:#111;border-color:var(--gold);font-weight:600}
+.alert{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--gold);color:#111;font-size:15px}
+.alert b{font-family:Oswald,Impact,sans-serif;font-size:18px;display:block}
+</style>
+<main class="wrap">
+<div id="loadBox" style="margin-top:12px;padding:12px;border-radius:10px;background:#3a3934;color:#fff;font-size:14px">Cargando la app… Si este cartel no se va, mandale una captura a Mauricio.</div>
+<pre id="errBox" style="display:none;white-space:pre-wrap;background:#b3261e;color:#fff;padding:12px;border-radius:10px;font-size:13px;margin-top:12px">Mandale una captura de esto a Mauricio:
+</pre>
+<section class="sec" id="profBox" hidden>
+<h2 id="profT">Tu perfil</h2>
+<p>Con esto la app te marca los pesos que te tocan en cada clase.</p>
+<form class="prof" id="profForm">
+<label>Nombre<input id="pName" maxlength="40" autocomplete="given-name" placeholder="Tu nombre"></label>
+<div><div style="font-weight:600;font-size:15px;margin-bottom:4px">Nivel</div><div class="seg" id="pLevel"><button type="button" data-v="2">Principiante</button><button type="button" data-v="1">Intermedio</button><button type="button" data-v="0">RX</button></div></div>
+<div class="two"><div><div style="font-weight:600;font-size:15px;margin-bottom:4px">Pesos de</div><div class="seg" id="pSex"><button type="button" data-v="0">Hombre</button><button type="button" data-v="1">Mujer</button></div></div>
+<label>Peso corporal (kg)<input id="pBw" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Opcional"></label></div>
+<button type="submit" style="background:var(--ink);color:var(--bg);border:0;font-weight:700">Guardar perfil</button>
+</form>
+</section>
+<div id="alerts"></div>
+
+<style>
+.day{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.day h2{flex:1;text-align:center;font-size:24px}
+.day button{min-width:44px;padding:0}
+.ctabs{display:flex;gap:6px;margin-bottom:12px}
+.ctabs button{flex:1;padding:0 4px;font-family:Oswald,Impact,sans-serif;font-size:15px;white-space:nowrap}
+.ctabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cls{white-space:pre-wrap;font-size:16px;line-height:1.45;background:var(--bg);border-radius:12px;padding:14px;margin:0;font-family:inherit}
+.cls b{font-family:Oswald,Impact,sans-serif;font-weight:700;font-size:17px;color:var(--gold-ink)}
+.cls mark{background:var(--gold);color:#111;border-radius:5px;padding:0 5px;font-weight:700;white-space:nowrap}
+.cls small{color:var(--mut);font-size:13px}
+.cls .calma{color:var(--mut);font-size:14px}
+.str{margin-top:12px;padding:12px 14px;border-radius:12px;border:2px solid var(--gold)}
+.str h3{font-size:19px;margin-bottom:4px}
+.str .kg{font-family:Oswald,Impact,sans-serif;font-size:34px;font-weight:700;color:var(--gold-ink);white-space:nowrap}
+.str p{margin:4px 0;font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acts button{flex:1 1 180px}
+.acts .pri{background:var(--gold);color:#111;border:0;font-weight:700}
+.empty{color:var(--mut);text-align:center;padding:18px 0}
+</style>
+<section class="sec" id="today">
+<div class="day"><button id="prevD" aria-label="Día anterior">‹</button><h2 id="dayT"></h2><button id="nextD" aria-label="Día siguiente">›</button></div>
+<div class="ctabs" id="ctabs"></div>
+<div id="clsBox"></div>
+</section>
+
+<style>
+.xh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.xh h2{color:var(--gold-ink)}
+.xtip{font-size:14px;background:var(--bg);border-radius:10px;padding:10px 12px;margin:0 0 12px;color:var(--mut)}
+.xr{border-top:1px solid var(--line)}
+.xr summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:12px 0;min-height:44px}
+.xr summary::-webkit-details-marker{display:none}
+.xn{font-family:Oswald,Impact,sans-serif;font-size:21px;font-weight:700}
+.xm{font-family:Oswald,Impact,sans-serif;font-size:18px;color:var(--gold-ink);white-space:nowrap}
+.xf{grid-column:1/-1;font-size:14px;color:var(--mut)}.xf b{color:var(--gold-ink)}
+.xe{list-style:none;padding:0;margin:0 0 4px;background:var(--bg);border-radius:12px}
+.xe li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.xe li:last-child{border-bottom:0}
+.xt{font-weight:600}.xd{font-size:13px;color:var(--mut)}
+.xs{font-family:Oswald,Impact,sans-serif;font-size:18px;white-space:nowrap}
+.xws{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.xw{display:grid;padding:6px 2px;min-height:62px;font-size:13px;line-height:1.2;text-align:center}
+.xw b{font-family:Oswald,Impact,sans-serif;font-size:18px}.xw i{font-style:normal;font-size:12px;color:var(--mut)}
+.xw[aria-pressed=true]{background:var(--gold);color:#111;border-color:var(--gold)}.xw[aria-pressed=true] i{color:#111}
+.xinfo{font-size:15px;background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:6px}.xinfo span{color:var(--mut);font-size:13px}
+.xb{width:100%;margin:10px 0 12px;background:var(--gold);color:#111;border:0;font-weight:700}
+</style>
+<section class="sec" id="extra">
+<div class="xh"><h2>ATOMIC EXTRA</h2><span style="color:var(--mut);font-size:15px">Musculación para complementar</span></div>
+<p>Un bloque de 4 semanas para sumar a la clase o hacer en un día libre.</p>
+<p class="xtip">Hacé los 3 días por semana, o 2 si no te da el tiempo (alternalos). Cada semana cambian las series y repeticiones: la app te muestra las de la semana en la que estás. Si la clase del día ya tuvo mucha pierna, ese día no hagas el Día 2.</p>
+<div id="xList"></div>
+</section>
+
+<style>
+.add{display:block;width:100%;margin:22px 0 6px;min-height:56px;background:var(--gold);color:#111;border:0;font-family:Oswald,Impact,sans-serif;font-size:21px;font-weight:700}
+.note{font-size:13px;color:var(--mut);margin:0 0 12px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}
+.tabs button{flex:none;border-radius:999px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{text-align:left;padding:14px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;background:var(--card);border-radius:14px}
+.card .t{font-weight:600;font-size:15px}
+.card .v{font-family:Oswald,Impact,sans-serif;font-size:27px;font-weight:700;color:var(--gold-ink);white-space:nowrap}
+.card .v.e{color:var(--mut);font-size:18px}
+.card .d{font-size:13px;color:var(--mut)}
+.card.has{border-left:5px solid var(--gold)}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<h2 style="font-size:28px;margin-top:28px">Mis marcas</h2>
+<button class="add" id="addBtn">+ ANOTAR MARCA</button>
+<p class="note">Tus marcas quedan guardadas en este celular. Hacé una copia de vez en cuando (abajo de todo).</p>
+<nav class="tabs" id="tabs" aria-label="Grupos"></nav>
+<div class="grid" id="grid"></div>
+
+<style>
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bd{padding:10px 8px;border-radius:12px;background:var(--bg);text-align:center;font-size:13px;line-height:1.25}
+.bd svg{width:40px;height:40px;display:block;margin:0 auto 6px}
+.bd b{display:block;font-size:14px}
+.bd.off{opacity:.4}
+.bd.off svg{filter:grayscale(1)}
+@media(min-width:560px){.badges{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.wl{list-style:none;padding:0;margin:0}
+.wl li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.wl .r{font-family:Oswald,Impact,sans-serif;font-size:19px;white-space:nowrap}
+.wl .i{flex:1;font-size:14px;color:var(--mut)}
+.wl button{min-height:36px;padding:0 10px;font-size:14px}
+</style>
+<section class="sec">
+<h2>Logros</h2>
+<p id="bdCount"></p>
+<div class="badges" id="badges"></div>
+</section>
+
+<section class="sec">
+<h2>Mis WODs</h2>
+<p>Los resultados que anotaste desde la clase del día.</p>
+<ul class="wl" id="wods"></ul>
+</section>
+
+<style>
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row select,.row input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px}
+.pct{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.pct div{padding:8px;border-radius:10px;background:var(--bg);text-align:center}
+.pct b{display:block;font-family:Oswald,Impact,sans-serif;font-size:20px;white-space:nowrap}
+.pct span{font-size:13px;color:var(--mut)}
+textarea{width:100%;min-height:90px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px}
+.wa{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:#1f8f4e;color:#fff;text-decoration:none;font-weight:600}
+.msg{font-size:14px;color:var(--gold-ink);min-height:20px;margin-top:6px}
+</style>
+<section class="sec">
+<h2>Calculadora de %</h2>
+<p>Elegí un levantamiento y mirá cuánto es cada porcentaje de tu RM (redondeado a 2,5 kg).</p>
+<div class="row"><select id="calcSel" aria-label="Levantamiento"></select><input id="calcRm" type="number" inputmode="decimal" step="0.5" placeholder="RM en kg" aria-label="RM en kg" style="width:130px"></div>
+<div class="pct" id="pct"></div>
+</section>
+
+<section class="sec">
+<h2>Mandale tus marcas al profe</h2>
+<p>Arma un mensaje con tus mejores marcas para mandarlo por WhatsApp.</p>
+<a class="wa" id="wa" href="#" target="_blank" rel="noopener">Mandar por WhatsApp</a>
+</section>
+
+<section class="sec">
+<h2>Perfil y copia de seguridad</h2>
+<p>Si cambiás de celular o borrás el navegador, se pierden las marcas. Copiá este texto y guardalo (por ejemplo, mandátelo a vos mismo por WhatsApp). Para recuperarlo, pegalo acá y tocá Restaurar.</p>
+<div class="row"><button id="copyBk">Copiar copia</button><button id="restBk">Restaurar</button><button id="editProf">Editar perfil</button></div>
+<textarea id="bk" aria-label="Copia de seguridad" placeholder="Pegá acá tu copia para restaurar" style="margin-top:10px"></textarea>
+<div class="msg" id="bkMsg" role="status"></div>
+</section>
+</main>
+
+<style>
+.sheet{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet[hidden]{display:none}
+.panel{width:100%;max-width:640px;max-height:92vh;overflow-y:auto;background:var(--bg);border-radius:18px 18px 0 0;padding:18px 16px 28px;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.4}}
+.panel h2{font-size:26px}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.f{display:grid;gap:12px}
+.f label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.f input,.f select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px}
+.save{background:var(--ink);color:var(--bg);border:0;font-weight:700;min-height:52px}
+.err{color:var(--bad);font-size:14px;min-height:18px}
+.best{display:flex;gap:16px;flex-wrap:wrap;margin:4px 0 10px}
+.best div{font-size:13px;color:var(--mut)}.best b{display:block;font-family:Oswald,Impact,sans-serif;font-size:28px;color:var(--gold-ink);white-space:nowrap}
+.fig{position:relative;min-height:190px;background:var(--card);border-radius:12px;border:1px solid var(--line)}
+.fig>svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
+.hist{list-style:none;padding:0;margin:12px 0 0}
+.hist li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.hist .hv{font-family:Oswald,Impact,sans-serif;font-size:20px;white-space:nowrap}
+.hist .hd{color:var(--mut);font-size:14px;flex:1}
+.hist button{min-height:36px;padding:0 10px;font-size:14px}
+.pr{background:var(--gold);color:#111;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;border:2px solid var(--gold);border-radius:14px;padding:12px 16px;z-index:20;max-width:92vw;font-size:15px}
+.toast[hidden]{display:none}
+</style>
+<div class="sheet" id="addSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="addT">
+<div class="ph"><h2 id="addT">Anotar marca</h2><button id="addX" aria-label="Cerrar">✕</button></div>
+<form class="f" id="addForm">
+<label>Movimiento<select id="fMov"></select></label>
+<label id="newWrap" hidden>Nombre del movimiento nuevo<input id="fNewName" maxlength="40" placeholder="Ej: Hip thrust"></label>
+<label id="newTypeWrap" hidden>Se mide en<select id="fNewType"><option value="kg">Kilos</option><option value="reps">Repeticiones</option><option value="time">Tiempo (menos es mejor)</option><option value="hold">Tiempo (más es mejor)</option></select></label>
+<label>Fecha<input id="fDate" type="date"></label>
+<div id="fVal"></div>
+<div id="rxWrap"><div style="font-weight:600;font-size:15px;margin-bottom:4px">¿Cómo lo hiciste?</div><div class="seg"><button type="button" id="rxY" aria-pressed="true">RX</button><button type="button" id="rxN" aria-pressed="false">Escalado</button></div></div>
+<label>Nota (opcional)<input id="fNote" maxlength="80" placeholder="Ej: con banda, cinturón"></label>
+<div class="err" id="fErr" role="alert"></div>
+<button class="save" type="submit">Guardar</button>
+</form>
+</div></div>
+
+<div class="sheet" id="wodSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="wodT">
+<div class="ph"><h2 id="wodT">Resultado del WOD</h2><button id="wodX" aria-label="Cerrar">✕</button></div>
+<form class="f" id="wodForm">
+<label>Resultado<input id="wRes" maxlength="40" placeholder="Ej: 12:35 · 8 rondas + 5 · 150 reps"></label>
+<div><div style="font-weight:600;font-size:15px;margin-bottom:4px">¿Cómo lo hiciste?</div><div class="seg"><button type="button" id="wrxY" aria-pressed="true">RX</button><button type="button" id="wrxN" aria-pressed="false">Escalado</button></div></div>
+<label>Nota (opcional)<input id="wNote" maxlength="80" placeholder="Ej: wall ball de 6 kg, jumping pull-ups"></label>
+<div class="err" id="wErr" role="alert"></div>
+<button class="save" type="submit">Guardar</button>
+</form>
+</div></div>
+
+<div class="sheet" id="detSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="detT">
+<div class="ph"><h2 id="detT"></h2><button id="detX" aria-label="Cerrar">✕</button></div>
+<div class="best" id="detBest"></div>
+<div class="fig" id="fig"><svg id="chart" role="img" aria-label="Gráfico de progreso"></svg></div>
+<ul class="hist" id="hist"></ul>
+<button id="detAdd" style="margin-top:14px;width:100%">+ Anotar en este movimiento</button>
+</div></div>
+<style>
+.tp{background:#0d0d0c;color:#f3f1ea}
+.tp .ph button{background:#1a1a18;color:#f3f1ea;border-color:#3a3934}
+.tp .seg button{background:#1a1a18;color:#f3f1ea;border-color:#3a3934;font-size:15px}
+.tp .seg button[aria-pressed=true]{background:var(--gold);color:#111}
+.tcfg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.tcfg label{display:grid;gap:4px;font-size:14px;color:#c9c5b8}
+.tcfg input{min-height:44px;border-radius:10px;border:1px solid #3a3934;background:#1a1a18;color:#f3f1ea;padding:0 10px;width:100%}
+.tclock{border-radius:18px;padding:18px 10px;text-align:center;background:#1a1a18;transition:background .2s}
+.tclock.work{background:#f5c518;color:#111}.tclock.rest{background:#2a3b2f}.tclock.pre{background:#3a3934}.tclock.done{background:#1f8f4e;color:#fff}
+.tphase{font-family:Oswald,Impact,sans-serif;font-size:22px;min-height:30px}
+.tnum{font-family:Oswald,Impact,sans-serif;font-weight:700;font-size:26vw;font-size:clamp(72px,26vw,150px);line-height:1;font-variant-numeric:tabular-nums}
+.tsub{font-size:16px;min-height:24px;opacity:.85}
+.tbar{height:8px;border-radius:4px;background:rgba(0,0,0,.25);margin-top:10px;overflow:hidden}.tbar i{display:block;height:100%;background:currentColor;width:0}
+.tbtns{display:flex;gap:8px;margin-top:12px}.tbtns button{flex:1;min-height:56px;font-family:Oswald,Impact,sans-serif;font-size:20px;background:#1a1a18;color:#f3f1ea;border-color:#3a3934}
+.tbtns .go{background:var(--gold);color:#111;border:0}
+.tnote{font-size:13px;color:#a9a598;margin-top:10px}
+.tp .seg button{flex:1 1 30%}
+.panel.tp.full{position:fixed;top:0;right:0;bottom:0;left:0;max-width:none;max-height:none;height:100%;border-radius:0;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));animation:none}
+.full #tMode,.full #tSndRow,.full #tCfg,.full .tnote,.full #tT,.full #tVoice{display:none!important}
+.tbtns[hidden],.tbtns button[hidden]{display:none}
+.full .ph{margin-bottom:6px}
+.full .tclock{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;border-radius:14px;padding:10px 6px}
+.full .tnum{font-size:33vw;font-size:min(33vw,44vh)}
+.full .tphase{font-size:9vw;font-size:min(9vw,6vh);min-height:0}
+.full .tsub{font-size:7vw;font-size:min(7vw,5vh)}
+.full .tbar{height:12px}
+.full .tbtns button{min-height:64px;font-size:24px}
+.full #tLaps{font-size:18px}
+@media (orientation:landscape){.full .ph{position:absolute;top:8px;right:8px;margin:0;z-index:2}.full .tnum{font-size:28vw;font-size:min(28vw,50vh)}.full .tphase{font-size:6vh}.full .tsub{font-size:5vh}.full .tbtns{margin-top:6px}.full .tbtns button{min-height:46px;font-size:19px}.full #tLaps{margin-top:2px;font-size:15px}}
+
+</style>
+<div class="sheet" id="tSheet" hidden><div class="panel tp" id="tPanel" role="dialog" aria-modal="true" aria-labelledby="tT">
+<div class="ph"><h2 id="tT" style="color:var(--gold)">Timer</h2><div style="display:flex;gap:6px"><button id="tVoice" aria-pressed="true">🔊 Voz: sí</button><button id="tX" aria-label="Cerrar">✕</button></div></div>
+<div class="seg" id="tMode" style="flex-wrap:wrap"><button type="button" data-m="ft">For Time</button><button type="button" data-m="amrap">AMRAP</button><button type="button" data-m="emom">EMOM</button><button type="button" data-m="tabata">Tabata</button><button type="button" data-m="mix">MIX</button></div>
+<div id="tSndRow" style="display:flex;gap:8px;align-items:center;margin-top:12px"><label for="tSnd" style="font-size:14px;color:#c9c5b8;flex:none">Mi sonido</label><select id="tSnd" style="flex:1;min-height:44px;border-radius:10px;border:1px solid #3a3934;background:#1a1a18;color:#f3f1ea;padding:0 10px"></select><button type="button" id="tTry" style="background:#1a1a18;color:#f3f1ea;border-color:#3a3934">Probar</button></div>
+<div class="tcfg" id="tCfg"></div>
+<div class="tclock" id="tClock"><div class="tphase" id="tPhase">Listo</div><div class="tnum" id="tNum">0:00</div><div class="tsub" id="tSub"></div><div class="tbar"><i id="tBar"></i></div></div>
+<div class="tbtns"><button id="tReset">Reiniciar</button><button class="go" id="tGo">Empezar</button></div>
+<div class="tbtns"><button id="tLap" hidden style="background:#2a2a27">+1 RONDA</button></div><div class="tsub" id="tLaps" style="text-align:center;margin-top:6px"></div>
+<div class="tbtns" id="tDoneRow" hidden><button id="tLog" class="go">Anotar mi resultado</button></div>
+<div class="tnote">Arranca con 10 segundos de cuenta regresiva, pita en los últimos 3 segundos de cada tramo y avisa con voz la mitad y el último minuto. Elegí un sonido distinto al de tu compañero. Girá el celular para ver los números grandes. Dejá la app abierta y la pantalla prendida: si la cerrás, el timer se frena.</div>
+</div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="clases.js"></script>
+<script src="app.js"></script>
+<script src="extra.js"></script>
+</body>
+</html>
