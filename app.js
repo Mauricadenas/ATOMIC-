@@ -2,7 +2,7 @@
 {
 const KEY='atomic-marcas-v1';
 const MOVES=[
-['bs','Back squat','kg','f'],['fs','Front squat','kg','f'],['dl','Deadlift','kg','f'],['sp','Press estricto','kg','f'],['pp','Push press','kg','f'],['bp','Bench press','kg','f'],['pc','Power clean','kg','f'],['sc','Squat clean','kg','f'],['sn','Power snatch','kg','f'],['cj','Clean & jerk','kg','f'],
+['bs','Back squat','kg','f'],['fs','Front squat','kg','f'],['ohs','Overhead squat','kg','f'],['dl','Deadlift','kg','f'],['sdl','Peso muerto sumo','kg','f'],['ht','Hip thrust','kg','f'],['sp','Press estricto','kg','f'],['pp','Push press','kg','f'],['bp','Bench press','kg','f'],['pc','Power clean','kg','f'],['sc','Squat clean','kg','f'],['sn','Power snatch','kg','f'],['cj','Clean & jerk','kg','f'],
 ['cindy','Cindy','rr','b'],['helen','Helen','time','b'],['karen','Karen','time','b'],['fran','Fran','time','b'],['grace','Grace','time','b'],
 ['run','1600 m','time','p'],['pull','Strict pull-ups (máx.)','reps','p'],['push','Push up en 1\'','reps','p'],['squat2','Air squat en 2\'','reps','p'],['plank','Plank (máx.)','hold','p']];
 const GROUPS=[['f','Fuerza'],['b','Benchmarks'],['p','Pruebas'],['c','Mías']];
@@ -144,7 +144,11 @@ function alerts(){
   if(t>='2027-01-04'&&t<='2027-01-08')h.push('<div class="alert"><b>Semana de test</b>Esta semana se miden las marcas. Anotalas apenas termines cada prueba.</div>');
   const old=allMoves().filter(m=>{const l=of(m.id);return l.length&&daysAgo(l[l.length-1].date)>56});
   if(old.length)h.push(`<div class="alert"><b>Toca volver a medirte</b>Hace más de 8 semanas que no anotás: ${old.map(m=>esc(m.name)).join(', ')}. Pedile al profe un día de test.</div>`);
+  if(!st.entries.length&&!st.wods.length&&!st.migOk)h.push(`<div class="alert"><b>¿Usabas la app vieja? Pasá tus marcas</b>1. Abrí el link viejo: <a href="https://claude.ai/artifact/7RdXVbZWJcktMfHYV4NCf1" target="_blank" rel="noopener">tocá acá</a>.<br>2. Bajá hasta <b>Perfil y copia de seguridad</b> y tocá <b>Copiar copia</b>.<br>3. Volvé a esta app, bajá hasta <b>Perfil y copia de seguridad</b>, pegá el texto en el cuadro y tocá <b>Restaurar</b>.<div class="row" style="margin-top:8px"><button data-go="bk">Ir a pegar mi copia</button><button data-mig="1">Soy nuevo, ocultar</button></div></div>`);
+  else if(st.entries.length&&(!st.bkAt||daysAgo(st.bkAt)>30))h.push(`<div class="alert"><b>Guardá tu respaldo del mes</b>Tus marcas están solo en este celular. Si lo cambiás o se borra el navegador, se pierden. Tocá el botón, copiá la copia y mandátela a vos mismo por WhatsApp.<div class="row" style="margin-top:8px"><button data-go="bk">Guardar respaldo</button></div></div>`);
   $('alerts').innerHTML=h.join('');
+  $('alerts').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const e=$('bkSec');if(e)e.scrollIntoView({behavior:'smooth'})});
+  $('alerts').querySelectorAll('[data-mig]').forEach(b=>b.onclick=()=>{st.migOk=true;save();alerts()});
 }
 
 /* ---------- marcas ---------- */
@@ -231,6 +235,10 @@ const BADGES=[
 ['30 WODs','Anotaste 30 WODs',()=>st.wods.length>=30],
 ['Tu peso en sentadilla','Back squat igual a tu peso corporal',()=>st.bw&&bv('bs')>=st.bw],
 ['1,5 en peso muerto','Deadlift de 1,5 veces tu peso',()=>st.bw&&bv('dl')>=st.bw*1.5],
+['Tu peso en sumo','Peso muerto sumo igual a tu peso corporal',()=>st.bw&&bv('sdl')>=st.bw],
+['1,5 en hip thrust','Hip thrust de 1,5 veces tu peso',()=>st.bw&&bv('ht')>=st.bw*1.5],
+['2 en hip thrust','Hip thrust del doble de tu peso',()=>st.bw&&bv('ht')>=st.bw*2],
+['Overhead con tu mitad','Overhead squat con la mitad de tu peso',()=>st.bw&&bv('ohs')>=st.bw*0.5],
 ['Primera dominada','1 strict pull-up',()=>bv('pull')>=1],
 ['10 dominadas','10 strict pull-ups seguidas',()=>bv('pull')>=10],
 ['Cindy 15+','15 rondas o más en Cindy',()=>bv('cindy')>=1500],
@@ -258,7 +266,7 @@ function wa(){
   const t='Mis marcas en Atomic'+(st.name?' – '+st.name:'')+'\n'+(lines.length?lines.join('\n'):'Todavía no anoté marcas.');
   $('wa').href='https://wa.me/?text='+encodeURIComponent(t);
 }
-$('copyBk').onclick=async()=>{const t=JSON.stringify(st);$('bk').value=t;try{await navigator.clipboard.writeText(t);$('bkMsg').textContent='Copia copiada. Pegala en un chat tuyo de WhatsApp.'}catch(e){$('bkMsg').textContent='Seleccioná el texto de abajo y copialo a mano.';$('bk').select()}};
+$('copyBk').onclick=async()=>{st.bkAt=today();save();try{alerts()}catch(e){}const t=JSON.stringify(st);$('bk').value=t;try{await navigator.clipboard.writeText(t);$('bkMsg').textContent='Copia copiada. Pegala en un chat tuyo de WhatsApp.'}catch(e){$('bkMsg').textContent='Seleccioná el texto de abajo y copialo a mano.';$('bk').select()}};
 $('restBk').onclick=()=>{try{const o=JSON.parse($('bk').value);if(!Array.isArray(o.entries))throw 0;st=Object.assign({name:'',level:null,sex:null,bw:null,custom:[],wods:[]},o);save();try{hello()}catch(e){showErr('hello: '+e.message)}
 refresh();
 (window.__errs||[]).forEach(showErr);$('bkMsg').textContent='Listo, se recuperaron '+st.entries.length+' marcas.'}catch(e){$('bkMsg').textContent='Ese texto no es una copia válida.'}};
