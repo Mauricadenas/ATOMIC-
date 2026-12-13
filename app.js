@@ -421,10 +421,10 @@ async function saveCambio(key,txt){
   throw new Error('Otro profe estaba guardando al mismo tiempo. Probá de nuevo.')}
 async function profOpen(code){const e=window.PROFE_ENC;if(!e)return false;const t=await tryOpen(e,code);if(t==null)return false;
   PROF=JSON.parse(t);await unlock(Object.values(PROF.codes));await applyCambios();return true}
-function profBar(){let b=$('profBar');if(!b){b=document.createElement('div');b.id='profBar';$('clsBox').parentNode.insertBefore(b,$('clsBox'))}
+function profBar(){let b=$('profBar');if(!b){b=document.createElement('div');b.id='profBar';$('clsBox').parentNode.insertBefore(b,$('clsBox').nextSibling)}
   if(!PROF){b.innerHTML='';return}
   const key=cday+'|'+ctab,has=CL[cday]&&CL[cday][ctab]!=null,mod=key in ORIG&&ORIG[key]!==(CL[cday]||{})[ctab];
-  b.innerHTML=`<div class="alert" style="margin:0 0 10px"><b>Modo profe${mod?' · clase cambiada':''}</b>Podés ver todos los días con las flechas y editar la clase.<div class="row" style="margin-top:8px"><button class="pri" id="pEdit">${has?'Editar esta clase':'Cargar clase'}</button><button id="pOut">Salir del modo profe</button></div></div>`;
+  b.innerHTML=`<div class="alert" style="margin:12px 0 0"><b>Modo profe${mod?' · clase cambiada':''}</b>Podés ver todos los días con las flechas y editar la clase.<div class="row" style="margin-top:8px"><button class="pri" id="pEdit">${has?'Editar esta clase':'Cargar clase'}</button><button id="pOut">Salir del modo profe</button></div></div>`;
   $('pEdit').onclick=()=>openEdit(key);$('pOut').onclick=()=>{PROF=null;delete st.profe;save();renderDay();toast('Saliste del modo profe.')}}
 function openEdit(key){const[d,c]=key.split('|');const cur=(CL[d]||{})[c]||'';const mod=key in ORIG&&ORIG[key]!==cur;
   $('peT').textContent=tabName(c)+' · '+DIAS[pdate(d).getDay()]+' '+pdate(d).getDate()+'/'+(pdate(d).getMonth()+1);
