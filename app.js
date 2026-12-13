@@ -141,7 +141,7 @@ function openProf(first){pl=st.level;ps=st.sex;$('pName').value=st.name||'';$('p
   const re=()=>{seg('pLevel',pl,v=>{pl=v;re()});seg('pSex',ps,v=>{ps=v;re()})};re();$('profBox').hidden=false}
 $('profForm').onsubmit=e=>{e.preventDefault();st.name=$('pName').value.trim();st.level=pl;st.sex=ps;const bw=parseFloat($('pBw').value);st.bw=bw>0?bw:null;if(!st.ctab)ctab=st.level===2?'METABOLIC':'ATOMIC';save();$('profBox').hidden=true;hello();renderDay();badges();wa();toast('Perfil guardado')};
 $('editProf').onclick=()=>{openProf(false);$('profBox').scrollIntoView({behavior:'smooth'})};
-function hello(){$('hello').textContent=st.name?'Hola, '+st.name+(st.level!=null?' · '+LEVELS[st.level]:''):'Mis marcas'}
+function hello(){$('hello').innerHTML=st.name?'Hola, '+esc(st.name)+(st.level!=null?'<span style="display:block;width:max-content;margin:6px auto 0;font-size:13px;padding:2px 12px;border-radius:999px;border:1px solid var(--gold);color:var(--gold)">Nivel '+esc(LEVELS[st.level])+'</span>':''):'Mis marcas'}
 function alerts(){
   const t=today(),h=[];
   if(t>='2027-01-04'&&t<='2027-01-08')h.push('<div class="alert"><b>Semana de test</b>Esta semana se miden las marcas. Anotalas apenas termines cada prueba.</div>');
