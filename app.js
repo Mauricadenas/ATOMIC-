@@ -424,7 +424,7 @@ async function profOpen(code){const e=window.PROFE_ENC;if(!e)return false;const 
 function profBar(){let b=$('profBar');if(!b){b=document.createElement('div');b.id='profBar';$('clsBox').parentNode.insertBefore(b,$('clsBox'))}
   if(!PROF){b.innerHTML='';return}
   const key=cday+'|'+ctab,has=CL[cday]&&CL[cday][ctab]!=null,mod=key in ORIG&&ORIG[key]!==(CL[cday]||{})[ctab];
-  b.innerHTML=`<div class="alert" style="margin:0 0 10px"><b>Modo profe${mod?' · clase cambiada':''}</b>Podés ver todos los días con las flechas y editar la clase.<div class="row" style="margin-top:8px"><button class="pri" id="pEdit">${has?'Editar esta clase':'Cargar clase'}</button><button id="pOut">Salir del modo profe</button></div></div>`;
+  b.innerHTML=`<div class="alert" style="margin:0 0 10px"><b>Modo profe${mod?' · clase cambiada':''}</b>Podés ver todos los días con las flechas y editar la clase.<div class="row" style="margin-top:8px"><button class="pri" id="pEdit">${has?'Editar esta clase':'Cargar clase'}</button><a href="https://claude.ai/artifact/VEWLh8kmg7bvSAW5zoorzP" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;background:#111;color:#f5c518;font-weight:700;text-decoration:none">📋 Cuotas</a><button id="pOut">Salir del modo profe</button></div></div>`;
   $('pEdit').onclick=()=>openEdit(key);$('pOut').onclick=()=>{PROF=null;delete st.profe;save();renderDay();toast('Saliste del modo profe.')}}
 function openEdit(key){const[d,c]=key.split('|');const cur=(CL[d]||{})[c]||'';const mod=key in ORIG&&ORIG[key]!==cur;
   $('peT').textContent=tabName(c)+' · '+DIAS[pdate(d).getDay()]+' '+pdate(d).getDate()+'/'+(pdate(d).getMonth()+1);
