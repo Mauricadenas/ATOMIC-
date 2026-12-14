@@ -6,6 +6,10 @@ const S=()=>X().st;
 const PRE={'3 días':37000,'5 días':41000,'Planificación':47000};
 const PROFES=['Mauricio','Lucas','Emma'];
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const APPMSG=n=>`¡Hola${n?' '+n:''}! 💪 Esta es la app de Atomic para anotar tus marcas y ver la clase del día:
+https://mauricadenas.github.io/ATOMIC-/
+Para ver las clases, pedime el código del mes. Tip: agregala a la pantalla de inicio del celular para tenerla como una app.`;
+window.cqAppLink=()=>'https://api.whatsapp.com/send?text='+encodeURIComponent(APPMSG(''));
 const MSG=`BUENAS {nombre}! ESTO ES UN MENSAJE DE ATOMIC 🚀
 
 - A MODO RECORDATORIO, LAS CUOTAS SE ABONAN DEL 1 AL 10 DE CADA MES 📆
@@ -179,7 +183,7 @@ function paintA(){const a=find(D,sel);if(!a)return closeS();const s=estado(a),p=
   <div class="cqTotal">${money(PRE[form.p])}</div>
   <p class="cqTip" style="margin:0">Queda anotado que cobró <b>${esc(yo())}</b>, con fecha de hoy.</p>
   <button class="cqGold" id="cqOk">${s==='pago'?'Corregir pago':'Registrar pago'}</button>
-  <div class="cqBtns">${s==='pago'?'<button id="cqAnu">Anular pago</button>':''}<button id="cqEd">Editar datos</button><button id="cqBaja">${a.baja?'Vuelve a venir':'No viene más'}</button><button id="cqC">Cerrar</button></div>`);
+  ${tel(a.t)?`<a class="cqWa" style="width:100%;justify-content:center;margin-top:8px" href="https://api.whatsapp.com/send?phone=${tel(a.t)}&text=${encodeURIComponent(APPMSG(a.nom||''))}" target="_blank" rel="noopener">📲 Mandarle la app por WhatsApp</a>`:''}<div class="cqBtns">${s==='pago'?'<button id="cqAnu">Anular pago</button>':''}<button id="cqEd">Editar datos</button><button id="cqBaja">${a.baja?'Vuelve a venir':'No viene más'}</button><button id="cqC">Cerrar</button></div>`);
   view.querySelectorAll('#cqPanel [data-o]').forEach(b=>b.onclick=()=>{form[b.dataset.o]=b.dataset.v;paintA()});
   const id=sel,f={...form},who=yo(),d=hoy(),mm=mes;
   $('cqOk').onclick=()=>{closeS();apply(dd=>{const x=find(dd,id);if(!x)return;x.pagos=x.pagos||{};x.pagos[mm]={p:f.p,m:f.m,c:who,f:d};x.p=f.p;x.baja=false},'Pago registrado ✔')};
