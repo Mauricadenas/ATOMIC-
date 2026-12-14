@@ -81,7 +81,10 @@ const mesName=m=>MESES[+m.slice(5)-1];
 const mesTit=m=>mesName(m)[0].toUpperCase()+mesName(m).slice(1);
 const estado=a=>a.pagos&&a.pagos[mes]?'pago':a.baja?'novi':'debe';
 const monto=a=>{const p=a.pagos[mes];return p.monto||PRE[p.p||a.p]||0};
-const yo=()=>S().cqYo||'';
+const PINH='b3dfdc9296aed8df99a2d8baea006f082bc91bd987ec9731a919e0b542e12de3';
+const admin=()=>S().cqYo==='Mauricio'&&S().cqAdmin===true;
+const yo=()=>{const y=S().cqYo||'';return y==='Mauricio'&&!admin()?'':y};
+async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const tel=t=>{const d=String(t||'').replace(/\D/g,'');if(!d)return '';return d.startsWith('549')?d:'549'+d.replace(/^0/,'')};
 const shiftMes=(m,k)=>{let y=+m.slice(0,4),mo=+m.slice(5)+k;if(mo<1){mo=12;y--}if(mo>12){mo=1;y++}return y+'-'+String(mo).padStart(2,'0')};
 
@@ -116,7 +119,11 @@ function close(){view.hidden=true;$('cqSheet').hidden=true;document.body.style.o
 window.cqOpen=open;
 
 function pickYo(){$('cqIn').innerHTML=`<button class="cqBack" id="cqX">← Volver</button><div class="cqBox"><h3>¿Quién sos?</h3><p class="cqTip" style="margin:0 0 10px">Así queda anotado quién cobró cada cuota. Lo elegís una sola vez en este celular.</p><div class="cqOpts">${PROFES.map(p=>`<button data-yo="${p}">${p}</button>`).join('')}</div></div>`;
-  $('cqX').onclick=close;view.querySelectorAll('[data-yo]').forEach(b=>b.onclick=()=>{S().cqYo=b.dataset.yo;save();render()})}
+  $('cqX').onclick=close;view.querySelectorAll('[data-yo]').forEach(b=>b.onclick=()=>{if(b.dataset.yo==='Mauricio')return pin();S().cqYo=b.dataset.yo;delete S().cqAdmin;save();render()})}
+function pin(){$('cqIn').innerHTML=`<button class="cqBack" id="cqX">← Volver</button><div class="cqBox"><h3>PIN de Mauricio</h3><p class="cqTip" style="margin:0 0 10px">Escribilo una sola vez en este celular.</p><input id="cqPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="PIN"><p id="cqPe" style="color:var(--bad);font-size:14px;min-height:18px;margin:6px 0 0"></p><button class="cqGold" id="cqPok">Entrar</button><div class="cqBtns"><button id="cqPb">Volver a elegir</button></div></div>`;
+  $('cqX').onclick=close;$('cqPb').onclick=pickYo;setTimeout(()=>$('cqPin').focus(),50);
+  const go=async()=>{const v=$('cqPin').value.replace(/\D/g,'');if(await sha256('atomic-'+v)===PINH){S().cqYo='Mauricio';S().cqAdmin=true;save();render()}else $('cqPe').textContent='PIN incorrecto.'};
+  $('cqPok').onclick=go;$('cqPin').onkeydown=e=>{if(e.key==='Enter')go()}}
 
 function render(){
   if(view.hidden||!D)return;if(!yo())return pickYo();
@@ -129,14 +136,14 @@ function render(){
   <button class="cqBack" id="cqX">← Volver</button>
   <div class="cqTop"><img src="logo.png" alt=""><div><h2>Cuotas · ${mesTit(mes)}</h2><small>Hola ${esc(yo())} · <button id="cqYo">cambiar</button></small></div>
    <div class="cqMes"><button id="cqPrev" aria-label="Mes anterior">‹</button><button id="cqNext" aria-label="Mes siguiente" ${mes>=curMes()?'disabled':''}>›</button></div></div>
-  <div class="cqStats"><div class="cqStat"><b>${pag.length}</b><span>pagaron</span></div><div class="cqStat"><b style="color:var(--bad)">${deb.length}</b><span>deben</span></div><div class="cqStat"><b style="font-size:20px">${money(pag.reduce((t,a)=>t+monto(a),0))}</b><span>cobrado</span></div></div>
-  <div class="cqTabs">${[['todos','Todos'],['deben','Deben'],['pagaron','Pagaron'],['caja','Caja']].map(([k,l])=>`<button data-t="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div>
-  ${tab==='caja'?caja(pag):`<div class="cqBox">
+  <div class="cqStats" style="${admin()?'':'grid-template-columns:repeat(2,minmax(0,1fr))'}"><div class="cqStat"><b>${pag.length}</b><span>pagaron</span></div><div class="cqStat"><b style="color:var(--bad)">${deb.length}</b><span>deben</span></div>${admin()?`<div class="cqStat"><b style="font-size:20px">${money(pag.reduce((t,a)=>t+monto(a),0))}</b><span>cobrado</span></div>`:''}</div>
+  <div class="cqTabs">${[['todos','Todos'],['deben','Deben'],['pagaron','Pagaron']].concat(admin()?[['caja','Caja']]:[]).map(([k,l])=>`<button data-t="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div>
+  ${tab==='caja'&&admin()?caja(pag):`<div class="cqBox">
    <input type="search" id="cqQ" placeholder="Buscar alumno…" value="${esc(q)}" aria-label="Buscar alumno">
    ${tab==='deben'&&deb.length?`<p class="cqTip">Tocá <b>WhatsApp</b> para mandarle el recordatorio a cada uno.${sinTel?` ${sinTel} no tienen teléfono: tocá su nombre para agregarlo.`:''}</p>`:''}
    <div>${list.map(row).join('')||'<p class="cqTip">No hay alumnos acá.</p>'}</div>
    <button class="cqAdd" id="cqNew">+ Alumno nuevo</button></div>`}`;
-  $('cqX').onclick=close;$('cqYo').onclick=()=>{delete S().cqYo;save();render()};
+  $('cqX').onclick=close;$('cqYo').onclick=()=>{delete S().cqYo;delete S().cqAdmin;save();render()};
   $('cqPrev').onclick=()=>{mes=shiftMes(mes,-1);render()};$('cqNext').onclick=()=>{if(mes<curMes()){mes=shiftMes(mes,1);render()}};
   view.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
   const qi=$('cqQ');if(qi)qi.oninput=e=>{q=e.target.value;const p=e.target.selectionStart;render();const n=$('cqQ');n.focus();try{n.setSelectionRange(p,p)}catch(x){}};
