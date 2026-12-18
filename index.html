@@ -62,7 +62,7 @@ window.addEventListener('unhandledrejection',function(e){showErr('Promesa: '+(e.
 </style>
 <header class="top"><div class="in" style="flex-direction:column;gap:4px;text-align:center">
 <div class="lgw" role="img" aria-label="Atomic Training Center"><div class="lga"><img src="logo-atomo.png" alt=""><i class="bol b1"></i><i class="bol b2"></i></div><img src="logo-palabra.png" alt="" class="lgp"></div>
-<div class="sub" id="hello">Mis marcas</div><div style="font-size:12px;color:#8a877c">versión 29</div>
+<div class="sub" id="hello">Mis marcas</div><div style="font-size:12px;color:#8a877c">versión 30</div>
 </div></header>
 
 <style>
@@ -113,9 +113,11 @@ window.addEventListener('unhandledrejection',function(e){showErr('Promesa: '+(e.
 .empty{color:var(--mut);text-align:center;padding:18px 0}
 </style>
 <section class="sec" id="today">
+<div id="gmTop"></div>
 <div class="day"><button id="prevD" aria-label="Día anterior">‹</button><h2 id="dayT"></h2><button id="nextD" aria-label="Día siguiente">›</button></div>
 <div class="ctabs" id="ctabs"></div>
 <div id="clsBox"></div>
+<div id="gmWeek"></div>
 <div style="text-align:right;margin-top:10px"><button id="profBtn" style="font-size:15px;font-weight:600">🔑 Modo profe</button></div>
 </section>
 
@@ -346,10 +348,11 @@ textarea{width:100%;min-height:90px;border-radius:10px;border:1px solid var(--li
 </div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="clases.js"></script>
-<script src="profe.js"></script>
-<script src="app.js"></script>
-<script src="cuotas.js"></script>
-<script src="extra.js"></script>
+<script src="clases.js?v=30"></script>
+<script src="profe.js?v=30"></script>
+<script src="gami.js?v=30"></script>
+<script src="app.js?v=30"></script>
+<script src="cuotas.js?v=30"></script>
+<script src="extra.js?v=30"></script>
 </body>
 </html>

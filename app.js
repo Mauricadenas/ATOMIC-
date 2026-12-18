@@ -119,7 +119,8 @@ function renderDay(){
   if((!c||!c[ctab])&&lockedFor(cday,ctab)){$('clsBox').innerHTML=codeBox(ctab==='PLAN');bindCode();return}
   if(!c||!c[ctab]){$('clsBox').innerHTML=`<div class="empty">${cday===today()?'Hoy no hay clase cargada. La clase de cada día aparece ese mismo día.':'No hay clase cargada para este día.'}</div>`;return}
   const txt=c[ctab],s=strengthOf(txt);
-  let h=`<pre class="cls">${hl(txt)}</pre>`;
+  const gm=ctab!=='PLAN'&&window.GAMI;
+  let h=gm?`<div id="gmCls"></div>`:`<pre class="cls">${hl(txt)}</pre>`;
   if(st.level==null||st.sex==null)h+=`<p style="font-size:14px;color:var(--mut)">Completá tu perfil para ver marcados tus pesos.</p>`;
   if(s)h+=strBox(s);
   const bm=BENCH.filter(([re])=>re.test(txt)).map(b=>b[1]);
@@ -130,6 +131,7 @@ function renderDay(){
   $('clsBox').querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{const i=+b.dataset.tm;openTimer(i>=0?tms[i][1]:null)});
   $('clsBox').querySelectorAll('[data-mov]').forEach(b=>b.onclick=()=>openAdd(b.dataset.mov,+b.dataset.r||1,cday));
   $('clsBox').querySelector('[data-wod]').onclick=openWod;
+  if(gm)try{GAMI.mount({txt,key:cday+'|'+ctab,day:cday,tab:ctab,hl,openTimer,timersOf,strengthOf,openAdd,mvName:id=>(mv(id)||{}).name||id,dates:DATES,isToday:cday===today()})}catch(e){$('clsBox').insertAdjacentHTML('afterbegin',`<pre class="cls">${hl(txt)}</pre>`)}
 }
 $('prevD').onclick=()=>{const p=DATES.filter(x=>x<cday);if(p.length){cday=p[p.length-1];renderDay()}};
 $('nextD').onclick=()=>{const n=DATES.find(x=>x>cday&&(PROF||x<=today()));if(n){cday=n;renderDay()}};
