@@ -1,5 +1,5 @@
 
-{
+(function(){
 const KEY='atomic-marcas-v1';
 const MOVES=[
 ['bs','Back squat','kg','f'],['fs','Front squat','kg','f'],['ohs','Overhead squat','kg','f'],['dl','Deadlift','kg','f'],['sdl','Peso muerto sumo','kg','f'],['ht','Hip thrust','kg','f'],['sp','Press estricto','kg','f'],['pp','Push press','kg','f'],['bp','Bench press','kg','f'],['pc','Power clean','kg','f'],['sc','Squat clean','kg','f'],['sn','Power snatch','kg','f'],['cj','Clean & jerk','kg','f'],
@@ -457,4 +457,4 @@ if(!st.name||st.level==null||st.sex==null)openProf(!st.name);
 if(mem)document.querySelector('.note').textContent='Este navegador no deja guardar datos: las marcas se pierden al cerrar. Probá abrir el link en Chrome.';
 
 try{var lb=document.getElementById('loadBox');if(lb)lb.parentNode.removeChild(lb)}catch(e){}
-}
+})();

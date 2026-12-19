@@ -32,7 +32,7 @@ window.EXTRA=[
   ['C3','Pallof press con banda','a',1,'Que la banda no te gire']]]
 ];
 
-{
+(function(){
 const KEY='atomic-extra-v2';
 let S={done:{},wk:null};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
@@ -68,4 +68,4 @@ function render(){
     if(S.done[k]){const t=document.getElementById('toast');if(t){t.textContent='¡Bien ahí! Sesión anotada.';t.hidden=false;setTimeout(()=>t.hidden=true,3000)}}});
 }
 try{render()}catch(e){window.showErr&&showErr('extra: '+e.message)}
-}
+})();
