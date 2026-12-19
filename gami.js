@@ -199,7 +199,10 @@ function fin(anim){const p=prog(),D=detail(),total=p.ts.reduce((a,b)=>a+(b||0),0
  const scrOk=anim&&C.isToday&&!G.scr[C.day];
  if(anim){/* guardar resultados */
   D.rows.forEach(o=>{if(o.pr)G.prs.push({d:C.day,t:`${o.t}: ${o.cmp.replace(/ vs la última.*$/,' vs la última vez')}.`});if(o.rec.sec>20||o.rec.amrap)G.res[o.h]=o.rec;if(o.s&&o.kg>0)G.lift[o.s.id]={kg:o.kg,d:C.day}});
-  G.prs=G.prs.slice(-40);if(C.isToday)G.att[C.day]=1;p.done=1;save()}
+  G.prs=G.prs.slice(-40);const wasNew=C.isToday&&!G.att[C.day],prevD=Object.keys(G.att).filter(d=>d<C.day).sort().pop();if(C.isToday)G.att[C.day]=1;p.done=1;save();
+  if(wasNew&&window.BOX)try{const n=Object.keys(G.att).length,rk=streak(),wk=weekN(),gap=prevD?(pd(C.day)-pd(prevD))/864e5:0,tn={ATOMIC:'Atomic',METABOLIC:'Metabolic',GAP:'GAP'}[C.tab]||C.tab;
+   const txt=n===1?'terminó su primera clase con la app':[10,25,50,75,100,150,200,250,300,365,400,500].includes(n)?`llegó a ${n} clases`:wk===G.meta?(rk>1?`cerró la semana y lleva ${rk} semanas de racha`:'cerró su semana'):gap>=21?'volvió después de un tiempo sin venir':D.prs?`superó su marca en ${tn}`:`terminó la clase de ${tn}`;
+   BOX.vine(txt)}catch(e){}}
  const r=streak(),w=weekN(),l=last30();
  let prize=null;if(scrOk){const x=Math.random();prize=x<1/7?(Math.random()<.5?['Una Full Sport','¡Ganaste una Full Sport!']:['Una Villa del Sur chiquita','¡Ganaste una Villa del Sur chiquita!']):x<2/7?['Elegís la música','¡Ganaste! Elegís la música de la próxima clase.']:['Esta vez no tocó','Esta vez no tocó. ¡Seguí viniendo, la próxima puede ser!'];G.scr[C.day]={p:prize[0],at:Date.now()};save()}
  const S0=G.scr[C.day];
@@ -232,5 +235,5 @@ function scratch(prize){const cv=$('gmScv');if(!cv)return;const w=cv.clientWidth
  cv.onpointerdown=e=>{dn=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}pt(e)};cv.onpointermove=e=>{if(dn)pt(e)};cv.onpointerup=()=>{dn=false;chk()}}
 
 top();
-return{mount,top,week};
+return{mount,top,week,fx:{A:()=>A(),clap:(t,v)=>clap(t,v),bell:(f,t,d,v)=>bell(f,t,d,v),tick:(f,d)=>tick(f,d),conf:()=>conf(),vib:p=>vib(p)}};
 })();
