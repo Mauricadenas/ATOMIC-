@@ -24,7 +24,7 @@ const css=`
 #gmCls summary span{margin-left:auto;font-size:15px;color:var(--mut);text-align:right}#gmCls details>div{padding:0 14px 12px;white-space:pre-wrap}
 #gmCls .gb{background:#0d0d0c;color:#f3f1ea;border-radius:18px;padding:18px 16px 16px;border:3px solid var(--gold)}
 #gmCls .gb.new{animation:gap .55s cubic-bezier(.2,1.2,.4,1) both}@keyframes gap{from{transform:translateY(70px) scale(.94);opacity:0}}
-#gmCls .gkk{font:600 15px Barlow,sans-serif;color:#ffb35c;margin-bottom:2px}
+#gmCls .gkk{font:600 15px Barlow,sans-serif;color:#ffb35c;margin-bottom:2px}#gmCls .gbk{display:block;min-height:34px;padding:4px 12px;margin:0 0 8px;font:600 14px Barlow,sans-serif;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px}#gmCls .gfix{display:block;margin-top:8px;min-height:36px;font:600 14px Barlow,sans-serif}
 #gmCls .gb h2{font-size:clamp(40px,13vw,62px);line-height:1;margin:0 0 10px;overflow-wrap:anywhere;padding-right:4px;background:linear-gradient(180deg,#ffe58a 0%,#f5c518 45%,#ff8a1f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(255,140,30,.35))}
 #gmCls .gb h2::after{content:"";display:block;height:6px;width:72px;margin-top:10px;border-radius:3px;background:linear-gradient(90deg,#f5c518,#ff6a1f)}
 #gmCls[data-ts=a] .gb h2{font-family:Anton,Oswald,sans-serif;font-weight:400}
@@ -149,8 +149,9 @@ const bh=b=>hash(b.t+'\n'+b.ls.join('\n'));
 
 let C=null; /* contexto de la clase abierta */
 const prog=()=>{const p=G.prog[C.key]=G.prog[C.key]||{i:0,ts:[],r:{},x:{},kg:{},at:Date.now()};return p};
-function lastHint(b){const H=G.res[bh(b)];if(H&&kind(b.t)[1]){if(H.amrap)return`La última vez (${fd(H.d)}): ${H.lbl} = ${H.tot} reps. ¿Lo superás?`;if(H.sec&&!H.fixed)return`La última vez (${fd(H.d)}): ${mm(H.sec)}. ¿Lo bajás?`}
- const s=C.strengthOf?C.strengthOf(b.t+'\n'+b.ls.join('\n')):null,L=s&&G.lift[s.id];if(L)return`La última vez en ${C.mvName(s.id).toLowerCase()}: ${nf(L.kg)} kg (${fd(L.d)}).`;return''}
+const pRes=h=>{const r=G.res[h];return r&&C&&r.d===C.day?(G.old||{})[h]:r},pLift=id=>{const r=G.lift[id];return r&&C&&r.d===C.day?(G.oldL||{})[id]:r};
+function lastHint(b){const H=pRes(bh(b));if(H&&kind(b.t)[1]){if(H.amrap)return`La última vez (${fd(H.d)}): ${H.lbl} = ${H.tot} reps. ¿Lo superás?`;if(H.sec&&!H.fixed)return`La última vez (${fd(H.d)}): ${mm(H.sec)}. ¿Lo bajás?`}
+ const s=C.strengthOf?C.strengthOf(b.t+'\n'+b.ls.join('\n')):null,L=s&&pLift(s.id);if(L)return`La última vez en ${C.mvName(s.id).toLowerCase()}: ${nf(L.kg)} kg (${fd(L.d)}).`;return''}
 const fd=s=>{const[y,m,d]=s.split('-');return d+'/'+m};
 
 function mount(ctx){C=ctx;DATES=ctx.dates||[];const box=$('gmCls');if(!box)return;box.dataset.ts=G.ts;
@@ -158,14 +159,15 @@ function mount(ctx){C=ctx;DATES=ctx.dates||[];const box=$('gmCls');if(!box)retur
  render(false);top();week()}
 function render(anim){const p=prog(),N=C.bs.length,box=$('gmCls');
  let h=`<div class="gpb">${C.bs.map((_,i)=>`<i class="${i<p.i?'ok':''}"></i>`).join('')}</div>`;
- h+=C.bs.slice(0,p.i).map((b,i)=>`<details><summary>${esc(b.t)}<span>${p.ts[i]!=null?mm(p.ts[i]):''}${p.r[i]?` · ${p.r[i]}${p.x[i]?' + '+p.x[i].p:''}`:''}${p.kg[i]?` · ${nf(p.kg[i])} kg`:''}</span></summary><div>${b.ls.map(C.hl).join('\n')}</div></details>`).join('');
+ h+=C.bs.slice(0,p.i).map((b,i)=>`<details><summary>${esc(b.t)}<span>${p.ts[i]!=null?mm(p.ts[i]):''}${p.r[i]?` · ${p.r[i]}${p.x[i]?' + '+p.x[i].p:''}`:''}${p.kg[i]?` · ${nf(p.kg[i])} kg`:''}</span></summary><div>${b.ls.map(C.hl).join('\n')}<button class="gfix" data-fix="${i}">Corregir este bloque</button></div></details>`).join('');
  h+='<div id="gmCur"></div><button class="gall" id="gmAll">Ver la clase completa</button><pre class="gcl" id="gmAllT" hidden></pre>';
- box.innerHTML=h;$('gmAllT').innerHTML=C.hl(C.txt);
+ box.innerHTML=h;$('gmAllT').innerHTML=C.hl(C.txt);box.querySelectorAll('[data-fix]').forEach(t=>t.onclick=()=>back(+t.dataset.fix));
  $('gmAll').onclick=()=>{const t=$('gmAllT');t.hidden=!t.hidden;$('gmAll').textContent=t.hidden?'Ver la clase completa':'Ocultar la clase completa'};
  if(p.i<N)blockV(anim);else fin(anim&&!p.done);
  if(anim)$('gmCur').scrollIntoView({block:'start',behavior:'smooth'})}
+function back(i){const p=prog();if(i<0)return;p.mx=Math.max(p.mx||0,p.i);if(p.done)p.fix=1;p.i=i;p.at=Date.now()-(p.ts[i]||0)*1000;save();tick(1047);render(false);const c=$('gmCur');if(c)c.scrollIntoView({block:'start',behavior:'smooth'})}
 function blockV(anim){const p=prog(),b=C.bs[p.i],bt=b.t+'\n'+b.ls.join('\n'),tm=C.timersOf?C.timersOf(bt):[],r=roundsOf(b),ex=r&&r.k==='amrap'?exOf(b):[],s=C.strengthOf?C.strengthOf(bt):null,hint=lastHint(b);
- $('gmCur').innerHTML=`<div class="gb${anim?' new':''}"><div class="gkk">Bloque ${p.i+1} de ${C.bs.length}</div><h2>${esc(b.t)}</h2>${hint?`<div class="ghint">${esc(hint)}</div>`:''}${b.ls.map((l,i)=>`<div class="gln${/:$/.test(l)||/^21-/.test(l)?' k':''}" style="animation-delay:${.15+.07*i}s">${C.hl(l)}</div>`).join('')}
+ $('gmCur').innerHTML=`<div class="gb${anim?' new':''}"><div class="gkk">${p.i>0?'<button class="gbk" id="gmBk">‹ Volver al bloque anterior</button>':''}Bloque ${p.i+1} de ${C.bs.length}</div><h2>${esc(b.t)}</h2>${hint?`<div class="ghint">${esc(hint)}</div>`:''}${b.ls.map((l,i)=>`<div class="gln${/:$/.test(l)||/^21-/.test(l)?' k':''}" style="animation-delay:${.15+.07*i}s">${C.hl(l)}</div>`).join('')}
  <div class="grd" id="gmRd"></div>${s?`<label class="gxr">Peso que usaste (kg)<input id="gmKg" type="number" inputmode="decimal" step="0.5" min="0" value="${p.kg[p.i]||''}"></label>`:''}
  ${tm.length?`<div class="gtm">${tm.map((t,i)=>`<button data-tm="${i}">⏱ ${esc(t[0])}</button>`).join('')}</div>`:''}<button class="ggo" id="gmNx">TERMINÉ</button></div>`;
  const rd=()=>{if(!r)return;const v=p.r[p.i]||0;let h=r.n?`<span>${r.l}</span>${Array.from({length:r.n},(_,k)=>`<button data-r="${k+1}" aria-pressed="${k<v}">${k+1}</button>`).join('')}`:`<button class="gpl" data-r="${v+1}">+1 RONDA</button><span>${v} ${v===1?'ronda':'rondas'}</span>${v?`<button class="gpl" data-r="${v-1}" aria-label="Sacar una ronda">−1</button>`:''}`;
@@ -176,12 +178,13 @@ function blockV(anim){const p=prog(),b=C.bs[p.i],bt=b.t+'\n'+b.ls.join('\n'),tm=
  $('gmRd').onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;if(d.e!=null){p.x[p.i]={e:+d.e,p:0};tick(1047)}else if(d.p!=null){p.x[p.i].p=+d.p;tick(1319)}else{const k=+d.r;p.r[p.i]=r.n&&p.r[p.i]===k?k-1:k;tick(1320)}save();rd()};
  const kg=$('gmKg');if(kg)kg.oninput=()=>{p.kg[p.i]=parseFloat(kg.value.replace(',','.'))||0;save()};
  $('gmCur').querySelectorAll('[data-tm]').forEach(t=>t.onclick=()=>C.openTimer(tm[+t.dataset.tm][1]));
+ const bk=$('gmBk');if(bk)bk.onclick=()=>back(p.i-1);
  $('gmNx').onclick=()=>{const x=$('gmNx');x.disabled=true;const sec=(Date.now()-(p.at||Date.now()))/1000;p.ts[p.i]=Math.round(sec);x.textContent='¡BIEN! ✓ '+mm(sec);
   x.insertAdjacentHTML('beforeend',Array.from({length:14},(_,k)=>{const a=k/14*6.283,dd=110+k%3*45;return`<u style="--x:${Math.cos(a)*dd|0}px;--y:${Math.sin(a)*dd|0}px"></u>`}).join(''));
-  soft(p.i);vib([60,40,120]);setTimeout(()=>{p.i++;p.at=Date.now();save();if(C&&prog()===p)render(true)},600)}}
+  soft(p.i);vib([60,40,120]);setTimeout(()=>{p.i=p.mx>p.i+1?p.mx:p.i+1;if(p.mx<=p.i)delete p.mx;p.at=Date.now()-((p.i<C.bs.length&&p.ts[p.i])||0)*1000;save();if(C&&prog()===p)render(true)},600)}}
 
 /* ---------- final de la clase ---------- */
-function detail(){const p=prog();let prs=0;const rows=C.bs.map((b,i)=>{const[kl,main]=kind(b.t),h=bh(b),H=G.res[h],bt=b.t+'\n'+b.ls.join('\n'),r=roundsOf(b),tm=C.timersOf?C.timersOf(bt):[],c=(tm[0]||[])[1]||{},s=C.strengthOf?C.strengthOf(bt):null,sec=p.ts[i]||0;
+function detail(){const p=prog();let prs=0;const rows=C.bs.map((b,i)=>{const[kl,main]=kind(b.t),h=bh(b),H=pRes(h),bt=b.t+'\n'+b.ls.join('\n'),r=roundsOf(b),tm=C.timersOf?C.timersOf(bt):[],c=(tm[0]||[])[1]||{},s=C.strengthOf?C.strengthOf(bt):null,sec=p.ts[i]||0;
   let val=mm(sec),cmp='',pr=false,rec={d:C.day,sec},btn='';
   if(r&&r.k==='amrap'&&exOf(b).length&&p.x[i]){const ex=exOf(b),R=p.r[i]||0,X=p.x[i],T=tot(ex,R,X.e,X.p),lbl=`${R} rondas + ${X.p}${ex[X.e].m?' m':''} ${ex[X.e].name}`;val=`${esc(lbl)}<small>${ttxt(ex,R,X.e,X.p)}</small>`;rec={d:C.day,amrap:1,tot:T.reps,lbl};
    if(H&&H.amrap){const d=T.reps-H.tot;pr=d>0;cmp=d>0?`+${d} reps vs la última (${H.tot})`:d<0?`La última: ${H.tot} reps`:'Igual que la última'}}
@@ -190,15 +193,15 @@ function detail(){const p=prog();let prs=0;const rows=C.bs.map((b,i)=>{const[kl,
   else{if(r&&r.n)val+=` · ${p.r[i]||0} de ${r.n} ${r.l.toLowerCase()}`;
    if(main&&H&&H.sec&&!H.fixed&&sec>20){const d=Math.round(sec-H.sec);pr=d<0;cmp=d<0?`−${mm(-d)} vs la última (${mm(H.sec)})`:d>0?`+${mm(d)} vs la última (${mm(H.sec)})`:'Igual que la última'}
    else if(!main)cmp='A tu ritmo, sin apuro'}
-  if(s&&p.kg[i]>0){const kg=p.kg[i],L=G.lift[s.id];val=`${nf(kg)} kg · `+val;if(L){pr=pr||kg>L.kg;cmp=kg>L.kg?`+${nf(kg-L.kg)} kg vs la última vez`:kg<L.kg?`La última: ${nf(L.kg)} kg`:'Igual que la última vez'}
+  if(s&&p.kg[i]>0){const kg=p.kg[i],L=pLift(s.id);val=`${nf(kg)} kg · `+val;if(L){pr=pr||kg>L.kg;cmp=kg>L.kg?`+${nf(kg-L.kg)} kg vs la última vez`:kg<L.kg?`La última: ${nf(L.kg)} kg`:'Igual que la última vez'}
    btn=`<button data-add="${s.id}" data-rp="${s.reps||s.test||1}" data-kg="${kg}">Guardar en Mis marcas</button>`;rec.kg=kg}
   if(pr)prs++;
   return{html:`<div class="gdr${main?' mn':''}"><div><small>${kl}</small><b>${esc(b.t)}</b></div><div class="gdv"><b>${val}</b>${cmp?`<small class="${pr?'pr':''}">${pr?'Récord personal · ':''}${esc(cmp)}</small>`:''}${btn}</div></div>`,rec,h,pr,cmp,t:b.t,s,kg:p.kg[i]}});
  return{rows,prs}}
 function fin(anim){const p=prog(),D=detail(),total=p.ts.reduce((a,b)=>a+(b||0),0),first=anim&&C.isToday&&!G.att[C.day];
  const scrOk=anim&&C.isToday&&!G.scr[C.day];
- if(anim){/* guardar resultados */
-  D.rows.forEach(o=>{if(o.pr)G.prs.push({d:C.day,t:`${o.t}: ${o.cmp.replace(/ vs la última.*$/,' vs la última vez')}.`});if(o.rec.sec>20||o.rec.amrap)G.res[o.h]=o.rec;if(o.s&&o.kg>0)G.lift[o.s.id]={kg:o.kg,d:C.day}});
+ if(anim||p.fix){/* guardar resultados */G.old=G.old||{};G.oldL=G.oldL||{};const fx1=!anim;delete p.fix;if(fx1)G.prs=G.prs.filter(x=>x.d!==C.day);
+  D.rows.forEach(o=>{if(G.res[o.h]&&G.res[o.h].d!==C.day)G.old[o.h]=G.res[o.h];if(o.s&&G.lift[o.s.id]&&G.lift[o.s.id].d!==C.day)G.oldL[o.s.id]=G.lift[o.s.id];if(o.pr)G.prs.push({d:C.day,t:`${o.t}: ${o.cmp.replace(/ vs la última.*$/,' vs la última vez')}.`});if(o.rec.sec>20||o.rec.amrap)G.res[o.h]=o.rec;if(o.s&&o.kg>0)G.lift[o.s.id]={kg:o.kg,d:C.day}});
   G.prs=G.prs.slice(-40);const wasNew=C.isToday&&!G.att[C.day],prevD=Object.keys(G.att).filter(d=>d<C.day).sort().pop();if(C.isToday)G.att[C.day]=1;p.done=1;save();
   if(wasNew&&window.BOX)try{const n=Object.keys(G.att).length,rk=streak(),wk=weekN(),gap=prevD?(pd(C.day)-pd(prevD))/864e5:0,tn={ATOMIC:'Atomic',METABOLIC:'Metabolic',GAP:'GAP'}[C.tab]||C.tab;
    const txt=n===1?'terminó su primera clase con la app':[10,25,50,75,100,150,200,250,300,365,400,500].includes(n)?`llegó a ${n} clases`:wk===G.meta?(rk>1?`cerró la semana y lleva ${rk} semanas de racha`:'cerró su semana'):gap>=21?'volvió después de un tiempo sin venir':D.prs?`superó su marca en ${tn}`:`terminó la clase de ${tn}`;
