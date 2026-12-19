@@ -48,10 +48,10 @@ async function reg(n){try{B.clave=B.clave||uuid();B.id=await rpc('registrar',{p_
 
 async function load(){if(busy)return;busy=true;try{
   const t=today(),m0=t.slice(0,8)+'01',since=new Date(Date.now()-7*864e5).toISOString();
-  const [al,voy,ev,ch,as,aj]=await Promise.all([get('alumnos?select=id,nombre,visible'),get('voy?select=alumno&dia=eq.'+t),
+  const [al,ev,ch,as,aj]=await Promise.all([get('alumnos?select=id,nombre,visible'),
    get('eventos?select=id,alumno,texto,dia,creado&dia=gte.'+addD(t,-3)+'&order=creado.desc&limit=40'),get('choques?select=id,evento,de,para,oro&creado=gte.'+since),
    get('asistencias?select=alumno,dia&dia=gte.'+m0),get('ajustes?select=meta_box,premio_box')]);
-  const A={};al.forEach(a=>A[a.id]=a);D={al:A,voy:voy.map(v=>v.alumno),ev,ch,as,aj:aj[0]||{meta_box:300,premio_box:''}};ok=true;
+  const A={};al.forEach(a=>A[a.id]=a);D={al:A,ev,ch,as,aj:aj[0]||{meta_box:300,premio_box:''}};ok=true;
   notify();render()}catch(e){ok=false}finally{busy=false}}
 
 function notify(){if(!B.id||!D)return;const mine=D.ch.filter(c=>c.para===B.id).sort((a,b)=>a.id-b.id);if(B.seen==null){B.seen=mine.length?mine[mine.length-1].id:0;save();return}
@@ -65,35 +65,28 @@ function toast(h,g){const d=document.createElement('div');d.className='gtoast'+(
 
 function render(){const e=$('gmBox');if(!e)return;
   if(!B.id){if(!ok){e.innerHTML='';return}
-   e.innerHTML=`<div class="gbx"><b>Sumate al box</b><p>Para chocar los cinco con tus compañeros y ver quién viene hoy, poné tu nombre. Lo ven solo los del gimnasio.</p><div class="gnm"><input id="gbN" maxlength="30" placeholder="Tu nombre" value="${esc(app().name||'')}"><button class="pri" id="gbOk">Listo</button></div></div>`;
+   e.innerHTML=`<div class="gbx"><b>Sumate al box</b><p>Para chocar los cinco con tus compañeros, poné tu nombre. Lo ven solo los del gimnasio.</p><div class="gnm"><input id="gbN" maxlength="30" placeholder="Tu nombre" value="${esc(app().name||'')}"><button class="pri" id="gbOk">Listo</button></div></div>`;
    $('gbOk').onclick=async()=>{const v=$('gbN').value.trim();if(!v)return;$('gbOk').disabled=true;if(await reg(v)){await load()}else{$('gbOk').disabled=false}};return}
   if(!ok||!D){e.innerHTML='';return}
   const t=today(),me=B.id,vis=!(D.al[me]&&D.al[me].visible===false),prof=isProfe();
-  const came=D.as.some(a=>a.alumno===me&&a.dia===t),going=D.voy.includes(me);
-  const others=D.voy.filter(i=>i!==me&&D.al[i]&&D.al[i].visible!==false).map(i=>short(nm(i)));
-  const who=(going?['vos']:[]).concat(others);
-  const whoTxt=who.length?(who.length<=3?who.join(', '):who.slice(0,3).join(', ')+` y ${who.length-3} más`):'Todavía nadie avisó.';
   const mine=D.ch.filter(c=>c.para===me).sort((a,b)=>b.id-a.id);
   const cnt={},meC={},gold={};D.ch.forEach(c=>{cnt[c.evento]=(cnt[c.evento]||0)+(c.oro?0:1);if(c.oro)gold[c.evento]=1;if(c.de===me&&!c.oro)meC[c.evento]=1});
   const feed=D.ev.filter(v=>v.alumno!==me&&D.al[v.alumno]&&D.al[v.alumno].visible!==false).slice(0,prof?40:12);
   const tot=D.as.length,meta=D.aj.meta_box||300,mes=MES[+t.slice(5,7)-1];
-  let h=`<div class="gbx"><div class="ghoy"><b>Hoy vienen:</b><span>${esc(whoTxt)}</span>${came?'<b style="font-size:14px">Ya viniste ✓</b>':`<button data-voy aria-pressed="${going}">${going?'Voy ✓':'Voy'}</button>`}</div>
-  <button class="gbxT" data-tg aria-expanded="${open}"><span>El box${mine.length?' · te chocaron los cinco':''}</span>${mine.length?`<i>${mine.length}</i>`:'<span>›</span>'}</button>`;
+  let h=`<div class="gbx"><button class="gbxT" style="margin-top:0" data-tg aria-expanded="${open}"><span>El box${mine.length?' · te chocaron los cinco':''}</span>${mine.length?`<i>${mine.length}</i>`:'<span>›</span>'}</button>`;
   if(open){
    if(mine.length)h+=`<h3>Te chocaron los cinco</h3>${mine.slice(0,6).map(c=>`<div class="ghf${c.oro?' g':''}">${HAND}<span><b>${esc(short(nm(c.de)))}</b>${c.oro?' te chocó los cinco dorado':''}</span></div>`).join('')}`;
    h+=`<h3>Meta del box: ${meta} clases en ${mes}</h3><p>Entre todos van ${tot}.${D.aj.premio_box?' Si llegamos: '+esc(D.aj.premio_box)+'.':''}</p><div class="gxb2"><u style="width:${Math.min(100,tot/meta*100)}%"></u></div>`;
    h+=`<h3>Lo nuevo en el box</h3>${feed.length?feed.map(v=>`<div class="gfd"><span>${esc(short(nm(v.alumno)))} ${esc(v.texto)}<small>${cnt[v.id]||0} chocaron los cinco${gold[v.id]?' · <span class="gd">choque dorado del profe</span>':''}</small></span>${prof?`<button class="gold" data-gd="${v.id}" aria-pressed="${!!gold[v.id]}">${gold[v.id]?'Dorado ✓':'Choque dorado'}</button>`:`<button data-ch="${v.id}" aria-pressed="${!!meC[v.id]}">${meC[v.id]?'¡Chocaste!':'Chocar 5'}</button>`}</div>`).join(''):'<p>Cuando tus compañeros terminen la clase, aparecen acá.</p>'}`;
    if(prof){const n={};D.as.forEach(a=>n[a.alumno]=(n[a.alumno]||0)+1);const rk=Object.entries(n).sort((a,b)=>b[1]-a[1]);
-    h+=`<h3>Para el profe: ranking de ${mes}</h3><p>Clases de cada alumno este mes. Lo ve solo el modo profe.</p>${rk.length?rk.map(([id,k],i)=>`<div class="grk"><b>${i+1}</b><span>${esc(nm(id))}</span><b>${k}</b></div>`).join(''):'<p>Todavía no hay clases este mes.</p>'}
-    <h3>Hoy avisaron que vienen</h3><div class="gwho">${D.voy.length?D.voy.map(i=>`<span>${esc(nm(i))}</span>`).join(''):'<p>Nadie todavía.</p>'}</div>`}
+    h+=`<h3>Para el profe: ranking de ${mes}</h3><p>Clases de cada alumno este mes. Lo ve solo el modo profe.</p>${rk.length?rk.map(([id,k],i)=>`<div class="grk"><b>${i+1}</b><span>${esc(nm(id))}</span><b>${k}</b></div>`).join(''):'<p>Todavía no hay clases este mes.</p>'}`}
    h+=`<div class="gsw"><span>Aparecer en El box<small style="display:block;color:var(--mut,#77736a);font-size:13px">Solo se chocan los cinco, sin comentarios. Tus marcas y pesos nunca se muestran.</small></span><button data-vis aria-pressed="${vis}">${vis?'Sí':'No'}</button></div>`}
   e.innerHTML=h+'</div>'}
 
 document.addEventListener('click',async ev=>{const b=ev.target.closest('#gmBox button');if(!b||!B.id)return;const f=fx();
   if(b.hasAttribute('data-tg')){open=!open;render();if(open)load();return}
   b.disabled=true;try{
-   if(b.hasAttribute('data-voy')){const on=!D.voy.includes(B.id);await rpc('voy_hoy',{p_clave:B.clave,p_voy:on});if(on&&f)f.tick(1319)}
-   else if(b.dataset.ch){if(b.getAttribute('aria-pressed')!=='true'){await rpc('chocar',{p_clave:B.clave,p_evento:+b.dataset.ch,p_oro:false});snd(0)}}
+   if(b.dataset.ch){if(b.getAttribute('aria-pressed')!=='true'){await rpc('chocar',{p_clave:B.clave,p_evento:+b.dataset.ch,p_oro:false});snd(0)}}
    else if(b.dataset.gd){if(b.getAttribute('aria-pressed')!=='true'){await rpc('chocar',{p_clave:B.clave,p_evento:+b.dataset.gd,p_oro:true});snd(1);if(f)f.conf()}}
    else if(b.hasAttribute('data-vis')){await rpc('ver_en_box',{p_clave:B.clave,p_visible:b.getAttribute('aria-pressed')!=='true'})}
   }catch(e){}await load();b.disabled=false});
