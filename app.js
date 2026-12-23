@@ -113,6 +113,7 @@ function strBox(s){
 }
 const BENCH=[[/"CINDY"/,'cindy'],[/"HELEN"/,'helen'],[/"KAREN"/,'karen'],[/"FRAN"/,'fran'],[/"GRACE"/,'grace'],[/1600 m (run|trote) For Time/,'run'],[/strict pull-ups en 1 serie/i,'pull'],[/PUSH UP EN 1'|push up en 1'/i,'push'],[/AIR SQUAT EN 2'/,'squat2'],[/MÁXIMO DE PLANK/,'plank']];
 function renderDay(){
+  if($('gmMap'))$('gmMap').innerHTML='';
   const c=CL[cday];const i=DATES.indexOf(cday);
   const d=pdate(cday);$('dayT').textContent=(cday===today()?'Hoy · ':'')+DIAS[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1);
   $('prevD').disabled=i<=0&&!(i<0&&DATES.some(x=>x<cday));$('nextD').disabled=!DATES.some(x=>x>cday&&(PROF||x<=today()));

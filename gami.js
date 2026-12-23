@@ -15,7 +15,7 @@ const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','se
 
 /* ---------- estilos ---------- */
 const css=`
-#gmTop{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:15px;color:var(--mut)}#gmTop b{color:var(--ink);font:700 16px Oswald,Impact,sans-serif}
+#gmTop{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:15px;color:var(--mut)}.gsl1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);font-weight:600}#gmTop b{color:var(--ink);font:700 16px Oswald,Impact,sans-serif}
 .gfl{position:relative;flex:none;width:22px;height:26px}.gfl svg{width:100%;height:100%}.gfl b{position:absolute;left:0;right:0;bottom:0;text-align:center;font:700 10px Oswald,sans-serif!important;color:#111!important}
 #gmCls .gpb{display:flex;gap:5px;margin:4px 0 12px}#gmCls .gpb i{flex:1;height:8px;border-radius:4px;background:var(--line)}#gmCls .gpb .ok{background:var(--gold)}
 #gmCls details{margin-bottom:8px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
@@ -44,7 +44,8 @@ const css=`
 #gmCls .gex button[aria-pressed=true],#gmCls .gps button[aria-pressed=true]{background:var(--gold);color:#111;border-color:var(--gold)}
 #gmCls .gtot{margin-top:10px;font:700 20px/1.2 Oswald,sans-serif;color:var(--gold)}#gmCls .gtot small{display:block;font:400 14px Barlow,sans-serif;color:#a9a598}
 #gmCls .gxr{display:flex;align-items:center;gap:8px;margin-top:10px;font:700 17px Oswald,sans-serif}#gmCls .gxr input{width:96px;min-height:44px;border-radius:10px;border:2px solid #3a3934;background:#1a1a18;color:#f3f1ea;padding:0 10px;font-size:18px}
-#gmCls .gtm{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#gmCls .gtm button{font:700 16px Oswald,sans-serif;min-height:44px;border-radius:10px;padding:0 12px}
+#gmCls .gtm{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}#gmCls .gtm button{flex:1 1 140px;font:700 20px Oswald,sans-serif;min-height:58px;border-radius:12px;padding:0 12px;background:#ff7a1f;color:#111;border:0}
+#clsBox .acts [data-tm]{background:#ff7a1f;color:#111;border:0;font-weight:700}
 #gmCls .ggo{width:100%;min-height:72px;margin-top:16px;font:700 30px Oswald,sans-serif;position:relative;background:var(--gold)!important;color:#111!important;border:0!important;border-radius:12px}
 #gmCls .ggo u{position:absolute;left:50%;top:50%;width:12px;height:12px;border-radius:50%;background:var(--gold);pointer-events:none;animation:gfl .6s ease-out both}@keyframes gfl{to{transform:translate(var(--x),var(--y));opacity:0}}
 #gmCls .gfin{text-align:center;position:relative}#gmCls .gdg{width:300px;max-width:100%;height:290px;margin:0 auto 6px}#gmCls .gdg>div{position:relative;width:190px;height:190px;margin:0 auto;top:46px;transform:scale(1.5)}
@@ -74,9 +75,9 @@ const css=`
 #gmWeek button[aria-pressed=true]{background:var(--gold);color:#111;border-color:var(--gold)}
 #gmWeek .gpn{margin-top:10px}#gmWeek .gpn p{margin:0 0 6px;font-size:14px;color:var(--mut)}#gmWeek .gsl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#gmWeek .gsl button{text-align:left;font:600 15px Oswald,sans-serif;padding:0 10px}
 #gmWeek .grow{display:flex;gap:6px}#gmWeek .grow button{flex:1}
-#gmCls .gmap{margin-bottom:14px;padding:14px;border-radius:16px;background:#0d0d0c;color:#f3f1ea;border:2px solid var(--gold)}.gmh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.gmh b{font:700 26px Oswald,sans-serif;color:var(--gold)}.gmh span{font-size:17px}.gmap p{margin:8px 0 0;font-size:15px}.gmap .gin{color:#c9c5b8;font-size:14px}
+#gmMap .gmap{margin-top:16px;padding:14px;border-radius:16px;background:#0d0d0c;color:#f3f1ea;border:2px solid var(--gold)}.gmh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.gmh b{font:700 26px Oswald,sans-serif;color:var(--gold)}.gmh span{font-size:17px}.gmap p{margin:8px 0 0;font-size:15px}.gmap .gin{color:#c9c5b8;font-size:14px}
 .gwk{position:relative;display:flex;justify-content:space-between;margin:12px 0 14px}.gwk::before{content:"";position:absolute;left:18px;right:18px;top:50%;height:4px;margin-top:-2px;background:#3a3934}.gwk i{position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 17px Oswald,sans-serif;background:#1a1a18;border:3px solid #55534b;color:#c9c5b8}.gwk .ok{background:var(--gold);border-color:var(--gold);color:#111}.gwk .now{border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 4px rgba(245,197,24,.25);animation:gpu 1.6s ease-in-out infinite}.gwk .now.ok{color:#111}.gwk .boss{border-radius:10px}.gwk svg{width:22px;height:22px}@keyframes gpu{50%{box-shadow:0 0 0 9px rgba(245,197,24,.08)}}
-.gdy{display:flex;gap:6px}#gmCls .gdy button{flex:1;padding:4px 0;min-height:54px;background:#1a1a18;color:#f3f1ea;border:2px solid #3a3934;line-height:1.15}.gdy b{display:block;font:700 18px Oswald,sans-serif}.gdy small{font-size:14px}#gmCls .gdy .sel{border-color:var(--gold)}#gmCls .gdy .ok{background:var(--gold);color:#111}#gmCls .gdy .ok.sel{border-color:#fff}.gdy button:disabled{opacity:.45}
+.gdy{display:flex;gap:6px}#gmMap .gdy button{flex:1;padding:4px 0;min-height:54px;background:#1a1a18;color:#f3f1ea;border:2px solid #3a3934;line-height:1.15}.gdy b{display:block;font:700 18px Oswald,sans-serif}.gdy small{font-size:14px}#gmMap .gdy .sel{border-color:var(--gold)}#gmMap .gdy .ok{background:var(--gold);color:#111}#gmMap .gdy .ok.sel{border-color:#fff}.gdy button:disabled{opacity:.45}
 #gmCls .gln.sca{font-size:18px;font-weight:400;color:#c9c5b8}.gap{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.gap span{background:var(--gold);color:#111;border-radius:6px;padding:1px 8px;font:700 18px Oswald,sans-serif}
 .gse{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:10px}#gmCls .gse button{padding:6px 2px;min-height:62px;border:3px solid #55534b;line-height:1.15}.gse b{display:block;font:700 21px Oswald,sans-serif;white-space:nowrap}#gmCls .gse small{font-size:14px;color:inherit}#gmCls .gse button[aria-pressed=true]{background:var(--gold);color:#111;border-color:var(--gold)}#gmCls .grf{display:block;margin-top:6px}
 .grm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px;padding:12px;border-radius:12px;border:2px dashed var(--gold);font-size:17px}.grm span{grid-column:1/-1}.grm input{min-height:48px;border-radius:10px;border:2px solid #55534b;background:#1a1a18;color:#fff;padding:0 12px;font-size:20px}#gmCls .grm button{background:var(--gold);color:#111;border:0;font-weight:700}#gmCls .glv b{font-size:28px}
@@ -151,8 +152,22 @@ function diploma(p,l,n){const nm=(window.ATM&&ATM.st.name)||'Atleta de Atomic';c
  d.innerHTML=`<div class="gdc"><div class="gdl"><img src="logo-atomo.png" alt=""><img src="logo-palabra.png" alt="Atomic"></div>${medal(l)}<h2>${esc(nm)}</h2><p>Medalla de ${MED[l][0]}</p><div class="gdn">${n} clases</div><p>${nomMes(p)} de ${p.slice(0,4)}</p><strong>La constancia también se entrena.</strong></div><p class="gdt">Sacale una captura y subila a tus historias.</p><button>Cerrar</button>`;
  document.body.appendChild(d);d.querySelector('button').onclick=()=>d.remove();d.querySelector('button').focus({preventScroll:true});play(5);conf()}
 function top(){med();const e=$('gmTop');if(!e)return;const r=streak(),w=weekN();
- e.innerHTML=r?`<span class="gfl">${FLAME}<b>${r}</b></span><span><b>Racha de ${r} ${r>1?'semanas':'semana'}</b> · ${w>=G.meta?'semana cumplida':`esta semana ${w} de ${G.meta}`}</span>`
-  :`<span class="gfl">${FLAME}</span><span><b>Empezá tu racha</b> · venite ${G.meta} veces esta semana${w?` (llevás ${w})`:''}</span>`}
+ const t=dato();e.innerHTML=`<span class="gfl">${FLAME}${r?`<b>${r}</b>`:''}</span><span class="gsl1">${esc(t)}</span>`;
+ const q=e.querySelector('.gsl1');for(let z=16;z>13&&q.scrollWidth>q.clientWidth;)q.style.fontSize=--z+'px'}
+/* renglón de arriba: un dato real del alumno, distinto cada día */
+function dato(){const D=days(),n=D.length,w=weekN(),r=streak(),t=today(),O=[],v=(k,a,b)=>`${k} ${k===1?a:b}`;
+ if(!n)return'Hoy podés sumar tu primera clase';
+ if(G.att[t])return w>1?`Con la de hoy, ${w} clases esta semana`:`Hoy sumaste tu clase número ${n}`;
+ const sem=Math.min(4,Math.floor((pd(t)-pd(D[0]))/6048e5)+1),c=D.filter(d=>d>addD(t,-7*sem)).length;
+ if(c>1)O.push(sem>1?`En ${sem} semanas entrenaste ${c} veces`:`En 7 días entrenaste ${c} veces`);
+ if(r>1)O.push(`Llevás ${r} semanas seguidas cumpliendo`);
+ const p=G.prs.filter(x=>x.d>=addD(t,-14)&&/^Récord en /.test(x.t)).pop();if(p)O.push(p.t.split('. ')[0].replace(/\.$/,''));
+ try{const A=window.ATM,by={};A.st.entries.forEach(e=>{const m=A.mv(e.mov);if(m&&m.type==='kg')(by[e.mov]=by[e.mov]||[]).push(e)});let B=null;
+  for(const k in by){const l=by[k].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts),f=l[0],g=l.filter(e=>(e.r||1)>=(f.r||1)).reduce((a,b)=>b.v>a.v?b:a),x=g.v-f.v;if(x>=1&&(!B||x>B.x))B={x,m:A.mv(k).name.toLowerCase()}}
+  if(B)O.push(`Ya subiste ${nf(B.x)} kg en ${B.m}`)}catch(e){}
+ if(w)O.push(`Esta semana ya viniste ${v(w,'vez','veces')}`);
+ if(n>=5)O.push(`Ya hiciste ${n} clases con la app`);
+ const L=O.filter(x=>x.length<=40);return L.length?L[Math.round((pd(t)-pd('2026-01-01'))/864e5)%L.length]:`Ya hiciste ${v(n,'clase','clases')} con la app`}
 let wtab='';
 function week(){const e=$('gmWeek');if(!e)return;const r=streak(),w=weekN(),f=G.meta-w,l=last30(),mon=monday(today());
  const wk=G.prs.filter(p=>p.d>=mon).slice(-5).reverse();
@@ -193,8 +208,9 @@ function pctHtml(b,li,p){const x=pctOf(b.ls,li);if(!x)return'';const R=refRM(x.r
 const serTot=(b,i,p)=>{let t=0,d=0,mx=0;b.ls.forEach((_,li)=>{const x=pctOf(b.ls,li);if(!x||x.ap)return;const k=Math.min(((p.s||{})[i]||{})[li]||0,x.ps.length),R=refRM(x.ref);t+=x.ps.length;d+=k;if(R)x.ps.slice(0,k).forEach(q=>mx=Math.max(mx,ATM.r25(R.v*q/100)))});return t?{t,d,mx}:null};
 const plWeek=d=>Math.round((pd(monday(d))-pd(window.PLAN_INICIO))/6048e5)+1;
 const wkDays=d=>C.planDates.filter(x=>monday(x)===monday(d)),wkFull=d=>{const w=wkDays(d);return w.length>0&&w.every(x=>(G.pl||{})[x])};
+function drawMap(){const e=$('gmMap');if(!e)return;e.innerHTML=C&&isP()?mapa():'';e.querySelectorAll('[data-dy]').forEach(t=>t.onclick=()=>{tick(1319);C.go(t.dataset.dy)})}
 function mapa(){const n=plWeek(C.day),S6=window.PLAN_SEM||[],N=S6.length;if(n<1||n>N)return'';const w=wkDays(C.day),ok=w.filter(d=>(G.pl||{})[d]).length,L=['D','L','M','M','J','V','S'];
- return`<div class="gmap"><div class="gmh"><b>Nivel ${n} de ${N}</b><span>${S6[n-1]}</span></div><div class="gwk">${S6.map((s,i)=>{const m=addD(window.PLAN_INICIO,i*7),f=C.planDates.some(d=>monday(d)===m)&&wkFull(m);return`<i class="${f?'ok':''}${i+1===n?' now':''}${i===N-1?' boss':''}" aria-label="Semana ${i+1}, ${s}${f?', superada':''}">${i===N-1?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v2h3v3c0 3-2 5-4 5-1 2-2 3-4 3v3h4v2H7v-2h4v-3c-2 0-3-1-4-3-2 0-4-2-4-5V5h3zm0 4H5v1c0 1 0 2 1 3zm12 0v4c1-1 1-2 1-3V7z" fill="currentColor"/></svg>':f?'✓':i+1}</i>`}).join('')}</div>
+ return`<div class="gmap"><div class="gmh"><b>Tu planificación</b><span>Nivel ${n} de ${N}</span></div><div class="gwk">${S6.map((s,i)=>{const m=addD(window.PLAN_INICIO,i*7),f=C.planDates.some(d=>monday(d)===m)&&wkFull(m);return`<i class="${f?'ok':''}${i+1===n?' now':''}${i===N-1?' boss':''}" aria-label="Semana ${i+1}, ${s}${f?', superada':''}">${i===N-1?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v2h3v3c0 3-2 5-4 5-1 2-2 3-4 3v3h4v2H7v-2h4v-3c-2 0-3-1-4-3-2 0-4-2-4-5V5h3zm0 4H5v1c0 1 0 2 1 3zm12 0v4c1-1 1-2 1-3V7z" fill="currentColor"/></svg>':f?'✓':i+1}</i>`}).join('')}</div>
  <div class="gdy">${w.map(d=>{const f=(G.pl||{})[d],lk=d>today()&&!(window.ATM&&!document.getElementById('profBar').textContent==='');return`<button data-dy="${d}" class="${f?'ok':''}${d===C.day?' sel':''}"${lk?' disabled':''} aria-label="${d.slice(8)}/${d.slice(5,7)}${f?', terminado':''}"><b>${L[pd(d).getDay()]}</b><small>${f?'✓':+d.slice(8)}</small></button>`}).join('')}</div>
  <p>${ok===w.length?`¡Nivel ${n} superado!`:`${ok} de ${w.length} sesiones. ${w.length-ok===1?'Te falta 1':'Te faltan '+(w.length-ok)} para superar el nivel.`}</p>${C.intro&&C.intro.length?`<p class="gin">${C.intro.map(esc).join(' ')}</p>`:''}</div>`}
 
@@ -211,19 +227,19 @@ function mount(ctx){C=ctx;DATES=ctx.dates||[];const box=$('gmCls');if(!box)retur
  C.bs=blocks(ctx.txt);C.intro=[];if(C.tab==='PLAN')while(C.bs.length>1&&/^(SEMANA|S[ÁA]BADO|DOMINGO|LUNES|MARTES|MI[ÉE]RCOLES|JUEVES|VIERNES)/.test(C.bs[0].t)){const x=C.bs.shift();C.intro.push(...(/^SEMANA/.test(x.t)?[]:[x.t+'.']),...x.ls)}for(const k in G.prog)if(!k.startsWith(today())&&k!==C.key)delete G.prog[k];
  render(false);top();week()}
 function render(anim){const p=prog(),N=C.bs.length,box=$('gmCls');
- let h=(isP()?mapa():'')+`<div class="gpb">${C.bs.map((_,i)=>`<i class="${i<p.i?'ok':''}"></i>`).join('')}</div>`;
+ let h=`<div class="gpb">${C.bs.map((_,i)=>`<i class="${i<p.i?'ok':''}"></i>`).join('')}</div>`;
  h+=C.bs.slice(0,p.i).map((b,i)=>`<details><summary>${esc(b.t)}<span>${p.ts[i]!=null?mm(p.ts[i]):''}${p.r[i]?` · ${p.r[i]}${p.x[i]?' + '+p.x[i].p:''}`:''}${p.kg[i]?` · ${nf(p.kg[i])} kg`:''}</span></summary><div>${b.ls.map(C.hl).join('\n')}<button class="gfix" data-fix="${i}">Corregir este bloque</button></div></details>`).join('');
  h+='<div id="gmCur"></div><button class="gall" id="gmAll">'+(isP()?'Ver el plan completo del día':'Ver la clase completa')+'</button><pre class="gcl" id="gmAllT" hidden></pre>';
  box.innerHTML=h;$('gmAllT').innerHTML=C.hl(C.txt);box.querySelectorAll('[data-fix]').forEach(t=>t.onclick=()=>back(+t.dataset.fix));
  $('gmAll').onclick=()=>{const t=$('gmAllT');t.hidden=!t.hidden;$('gmAll').textContent=t.hidden?(isP()?'Ver el plan completo del día':'Ver la clase completa'):'Ocultar'};
- box.querySelectorAll('[data-dy]').forEach(t=>t.onclick=()=>{tick(1319);C.go(t.dataset.dy)});
+ drawMap();
  if(p.i<N)blockV(anim);else fin(anim&&!p.done);
  if(anim)$('gmCur').scrollIntoView({block:'start',behavior:'smooth'})}
 function back(i){const p=prog();if(i<0)return;p.mx=Math.max(p.mx||0,p.i);if(p.done)p.fix=1;p.i=i;if(p.mk)delete p.mk[i];p.at=Date.now()-(p.ts[i]||0)*1000;save();tick(1047);render(false);const c=$('gmCur');if(c)c.scrollIntoView({block:'start',behavior:'smooth'})}
 function blockV(anim){const p=prog(),b=C.bs[p.i],bt=b.t+'\n'+b.ls.join('\n'),tm=C.timersOf?C.timersOf(bt):[],r=roundsOf(b),ex=r&&r.k==='amrap'?exOf(b):[],s=C.strengthOf?C.strengthOf(bt):null,hint=lastHint(b),mks=window.MARCA?MARCA.of(b,C.strengthOf,isP()):[];
  $('gmCur').innerHTML=`<div class="gb${anim?' new':''}"><div class="gkk">${p.i>0?'<button class="gbk" id="gmBk">‹ Volver al bloque anterior</button>':''}Bloque ${p.i+1} de ${C.bs.length}</div><h2>${esc(b.t)}</h2>${hint?`<div class="ghint">${esc(hint)}</div>`:''}${b.ls.map((l,i)=>`<div class="gln${/:$/.test(l)||/^21-/.test(l)?' k':''}${isP()&&/^Scaled/.test(l)?' sca':''}" style="animation-delay:${.15+.07*i}s">${C.hl(l)}${isP()?pctHtml(b,i,p):''}</div>`).join('')}
  <div class="grd" id="gmRd"></div>${s&&!mks.length?`<label class="gxr">Peso que usaste (kg)<input id="gmKg" type="number" inputmode="decimal" step="0.5" min="0" value="${p.kg[p.i]||''}"></label>`:''}
- ${tm.length?`<div class="gtm">${tm.map((t,i)=>`<button data-tm="${i}">⏱ ${esc(t[0])}</button>`).join('')}</div>`:''}<div id="gmMk"></div><button class="ggo" id="gmNx">TERMINÉ</button></div>`;
+ ${tm.length?`<div class="gtm">${tm.map((t,i)=>`<button data-tm="${i}">⏱ TIMER: ${esc(t[0])}</button>`).join('')}</div>`:''}<div id="gmMk"></div><button class="ggo" id="gmNx">TERMINÉ</button></div>`;
  const rd=()=>{if(!r)return;const v=p.r[p.i]||0;let h=r.n?`<span>${r.l}</span>${Array.from({length:r.n},(_,k)=>`<button data-r="${k+1}" aria-pressed="${k<v}">${k+1}</button>`).join('')}`:`<button class="gpl" data-r="${v+1}">+1 RONDA</button><span>${v} ${v===1?'ronda':'rondas'}</span>${v?`<button class="gpl" data-r="${v-1}" aria-label="Sacar una ronda">−1</button>`:''}`;
   if(ex.length){const X=p.x[p.i],e=X&&ex[X.e],stp=e&&e.m?50:1,ch=e?Array.from({length:Math.ceil(e.n/stp)},(_,k)=>k*stp):[];
    h+=`<div class="gwq"><span>¿En qué ejercicio quedaste?</span><div class="gex">${ex.map((x,i)=>`<button data-e="${i}" aria-pressed="${!!X&&X.e===i}">${x.n}${x.m?' m':''} ${esc(x.name)}</button>`).join('')}</div>
@@ -263,7 +279,7 @@ function fin(anim){const p=prog(),D=detail(),total=p.ts.reduce((a,b)=>a+(b||0),0
  const scrOk=anim&&C.day===today()&&!G.scr[C.day];
  if(anim||p.fix){/* guardar resultados */G.old=G.old||{};G.oldL=G.oldL||{};const fx1=!anim;delete p.fix;if(fx1)G.prs=G.prs.filter(x=>x.d!==C.day);
   D.rows.forEach(o=>{if(G.res[o.h]&&G.res[o.h].d!==C.day)G.old[o.h]=G.res[o.h];if(o.s&&G.lift[o.s.id]&&G.lift[o.s.id].d!==C.day)G.oldL[o.s.id]=G.lift[o.s.id];if(o.pr){const w=(p.mk&&p.mk[D.rows.indexOf(o)]||[]);G.prs.push({d:C.day,t:Array.isArray(w)&&w.some(z=>z.pr)?w.filter(z=>z.pr).map(z=>`Récord en ${z.name}: ${z.txt}`).join('. ')+'.':`${o.t}: ${o.cmp.replace(/ vs la última.*$/,' vs la última vez')}.`})}if(o.rec.sec>20||o.rec.amrap)G.res[o.h]=o.rec;if(o.s&&o.kg>0)G.lift[o.s.id]={kg:o.kg,d:C.day}});
-  G.prs=G.prs.slice(-40);const wasNew=C.isToday&&!G.att[C.day],prevD=Object.keys(G.att).filter(d=>d<C.day).sort().pop();if(C.isToday)G.att[C.day]=1;p.done=1;if(wasNew)p.med=checkMed();if(isP()&&C.day<=today()){G.pl=G.pl||{};const w0=wkFull(C.day);G.pl[C.day]=1;if(!w0&&wkFull(C.day))p.lv=plWeek(C.day);const mp=document.querySelector('#gmCls .gmap');if(mp)mp.outerHTML=mapa();document.querySelectorAll('#gmCls [data-dy]').forEach(t=>t.onclick=()=>C.go(t.dataset.dy))}save();
+  G.prs=G.prs.slice(-40);const wasNew=C.isToday&&!G.att[C.day],prevD=Object.keys(G.att).filter(d=>d<C.day).sort().pop();if(C.isToday)G.att[C.day]=1;p.done=1;if(wasNew)p.med=checkMed();if(isP()&&C.day<=today()){G.pl=G.pl||{};const w0=wkFull(C.day);G.pl[C.day]=1;if(!w0&&wkFull(C.day))p.lv=plWeek(C.day);drawMap()}save();
   if(wasNew&&window.BOX)try{const n=Object.keys(G.att).length,rk=streak(),wk=weekN(),gap=prevD?(pd(C.day)-pd(prevD))/864e5:0,tn={ATOMIC:'Atomic',METABOLIC:'Metabolic',GAP:'GAP',PLAN:'su planificación'}[C.tab]||C.tab;
    const txt=p.med>=0?`ganó la medalla de ${MED[p.med][0]} de ${nomMes(today())}`:p.lv>0?`superó el nivel ${p.lv} de su planificación`:n===1?'terminó su primera clase con la app':[10,25,50,75,100,150,200,250,300,365,400,500].includes(n)?`llegó a ${n} clases`:wk===G.meta?(rk>1?`cerró la semana y lleva ${rk} semanas de racha`:'cerró su semana'):gap>=21?'volvió después de un tiempo sin venir':D.prs?`superó su marca en ${tn}`:isP()?'terminó su planificación del día':`terminó la clase de ${tn}`;
    BOX.vine(txt,isP()?'terminó la clase de Atomic':`terminó la clase de ${tn}`)}catch(e){}}
