@@ -51,7 +51,8 @@ async function load(){if(busy)return;busy=true;try{
   const [al,ev,ch,as,aj]=await Promise.all([get('alumnos?select=id,nombre,visible'),
    get('eventos?select=id,alumno,texto,dia,creado&dia=gte.'+addD(t,-3)+'&order=creado.desc&limit=40'),get('choques?select=id,evento,de,para,oro&creado=gte.'+since),
    get('asistencias?select=alumno,dia&dia=gte.'+m0),get('ajustes?select=meta_box,premio_box')]);
-  const A={};al.forEach(a=>A[a.id]=a);D={al:A,ev,ch,as,aj:aj[0]||{meta_box:300,premio_box:''}};ok=true;
+  const A={};al.forEach(a=>A[a.id]=a);let md=[],mc=[];if(isProfe())try{md=await get('eventos?select=id,alumno,texto,dia&texto=like.'+encodeURIComponent('ganó la medalla*')+'&dia=gte.'+m0+'&order=id.desc&limit=200');if(md.length)mc=await get('choques?select=evento&oro=is.true&evento=in.('+md.map(x=>x.id).join(',')+')')}catch(e){}
+  D={al:A,ev,ch,as,md,mc,aj:aj[0]||{meta_box:300,premio_box:''}};ok=true;
   notify();render()}catch(e){ok=false}finally{busy=false}}
 
 function notify(){if(!B.id||!D)return;const mine=D.ch.filter(c=>c.para===B.id).sort((a,b)=>a.id-b.id);if(B.seen==null){B.seen=mine.length?mine[mine.length-1].id:0;save();return}
@@ -78,6 +79,8 @@ function render(){const e=$('gmBox');if(!e)return;
    if(mine.length)h+=`<h3>Te chocaron los cinco</h3>${mine.slice(0,6).map(c=>`<div class="ghf${c.oro?' g':''}">${HAND}<span><b>${esc(short(nm(c.de)))}</b>${c.oro?' te chocó los cinco dorado':''}</span></div>`).join('')}`;
    h+=`<h3>Meta del box: ${meta} clases en ${mes}</h3><p>Entre todos van ${tot}.${D.aj.premio_box?' Si llegamos: '+esc(D.aj.premio_box)+'.':''}</p><div class="gxb2"><u style="width:${Math.min(100,tot/meta*100)}%"></u></div>`;
    h+=`<h3>Lo nuevo en el box</h3>${feed.length?feed.map(v=>`<div class="gfd"><span>${esc(short(nm(v.alumno)))} ${esc(v.texto)}<small>${cnt[v.id]||0} chocaron los cinco${gold[v.id]?' · <span class="gd">choque dorado del profe</span>':''}</small></span>${prof?`<button class="gold" data-gd="${v.id}" aria-pressed="${!!gold[v.id]}">${gold[v.id]?'Dorado ✓':'Choque dorado'}</button>`:`<button data-ch="${v.id}" aria-pressed="${!!meC[v.id]}">${meC[v.id]?'¡Chocaste!':'Chocar 5'}</button>`}</div>`).join(''):'<p>Cuando tus compañeros terminen la clase, aparecen acá.</p>'}`;
+   if(prof){const vis1={},g1={};(D.mc||[]).forEach(c=>g1[c.evento]=1);(D.md||[]).forEach(v=>{if(!vis1[v.alumno])vis1[v.alumno]=v});const L=Object.values(vis1).sort((a,b)=>nm(a.alumno).localeCompare(nm(b.alumno),'es'));
+    h+=`<h3>Para reconocer este mes</h3><p>Los que ganaron medalla de constancia, por orden alfabético. Lo ve solo el modo profe.</p>${L.length?L.map(v=>`<div class="gfd"><span>${esc(nm(v.alumno))}<small>${esc(v.texto)}</small></span><button class="gold" data-gd="${v.id}" aria-pressed="${!!g1[v.id]}">${g1[v.id]?'Felicitado ✓':'Felicitar'}</button></div>`).join(''):'<p>Cuando alguien gane una medalla, aparece acá.</p>'}`}
    if(prof){const n={};D.as.forEach(a=>n[a.alumno]=(n[a.alumno]||0)+1);const rk=Object.entries(n).sort((a,b)=>b[1]-a[1]);
     h+=`<h3>Para el profe: ranking de ${mes}</h3><p>Clases de cada alumno este mes. Lo ve solo el modo profe.</p>${rk.length?rk.map(([id,k],i)=>`<div class="grk"><b>${i+1}</b><span>${esc(nm(id))}</span><b>${k}</b></div>`).join(''):'<p>Todavía no hay clases este mes.</p>'}`}
    h+=`<div class="gsw"><span>Aparecer en El box<small style="display:block;color:var(--mut,#77736a);font-size:13px">Solo se chocan los cinco, sin comentarios. Tus marcas y pesos nunca se muestran.</small></span><button data-vis aria-pressed="${vis}">${vis?'Sí':'No'}</button></div>`}
@@ -91,7 +94,8 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('#gmBox b
    else if(b.hasAttribute('data-vis')){await rpc('ver_en_box',{p_clave:B.clave,p_visible:b.getAttribute('aria-pressed')!=='true'})}
   }catch(e){}await load();b.disabled=false});
 
-async function vine(txt){if(!(await ensure())){B.pend=today();B.pendT=txt;save();return}try{await rpc('vine',{p_clave:B.clave,p_texto:txt||''})}catch(e){B.pend=today();B.pendT=txt;save()}load()}
+async function vine(txt,alt){if(!(await ensure())){B.pend=today();B.pendT=txt;save();return}try{await rpc('vine',{p_clave:B.clave,p_texto:txt||''})}catch(e){
+  try{if(!alt||alt===txt||!/^\d+$/.test(e.message))throw e;await rpc('vine',{p_clave:B.clave,p_texto:alt})}catch(e2){B.pend=today();B.pendT=alt||txt;save()}}load()}
 
 async function start(){if(!$('gmBox'))return;await ensure();if(B.pend===today()&&B.id){try{await rpc('vine',{p_clave:B.clave,p_texto:B.pendT||''});delete B.pend;delete B.pendT;save()}catch(e){}}await load()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});

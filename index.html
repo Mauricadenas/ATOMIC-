@@ -62,7 +62,7 @@ window.addEventListener('unhandledrejection',function(e){showErr('Promesa: '+(e.
 </style>
 <header class="top"><div class="in" style="flex-direction:column;gap:4px;text-align:center">
 <div class="lgw" role="img" aria-label="Atomic Training Center"><div class="lga"><img src="logo-atomo.png" alt=""><i class="bol b1"></i><i class="bol b2"></i></div><img src="logo-palabra.png" alt="" class="lgp"></div>
-<div class="sub" id="hello">Mis marcas</div><div style="font-size:12px;color:#8a877c">versión 35</div>
+<div class="sub" id="hello">Mis marcas</div><div style="font-size:12px;color:#8a877c">versión 36</div>
 </div></header>
 
 <style>
@@ -117,6 +117,7 @@ window.addEventListener('unhandledrejection',function(e){showErr('Promesa: '+(e.
 <div class="day"><button id="prevD" aria-label="Día anterior">‹</button><h2 id="dayT"></h2><button id="nextD" aria-label="Día siguiente">›</button></div>
 <div class="ctabs" id="ctabs"></div>
 <div id="clsBox"></div>
+<div id="gmMed"></div>
 <div id="gmWeek"></div>
 <div id="gmBox"></div>
 <div style="text-align:right;margin-top:10px"><button id="profBtn" style="font-size:15px;font-weight:600">🔑 Modo profe</button></div>
@@ -168,7 +169,7 @@ window.addEventListener('unhandledrejection',function(e){showErr('Promesa: '+(e.
 </style>
 <h2 style="font-size:28px;margin-top:28px">Mis marcas</h2>
 <button class="add" id="addBtn">+ ANOTAR MARCA</button>
-<p class="note">Tus marcas quedan guardadas en este celular. Hacé una copia de vez en cuando (abajo de todo).</p>
+<p class="note">Lo que anotás en la clase aparece acá solo. Tus marcas quedan guardadas en este celular: hacé una copia de vez en cuando (abajo de todo).</p>
 <nav class="tabs" id="tabs" aria-label="Grupos"></nav>
 <div class="grid" id="grid"></div>
 
@@ -345,16 +346,18 @@ textarea{width:100%;min-height:90px;border-radius:10px;border:1px solid var(--li
 <div class="tbtns"><button id="tReset">Reiniciar</button><button class="go" id="tGo">Empezar</button></div>
 <div class="tbtns"><button id="tLap" hidden style="background:#2a2a27">+1 RONDA</button></div><div class="tsub" id="tLaps" style="text-align:center;margin-top:6px"></div>
 <div class="tbtns" id="tDoneRow" hidden><button id="tLog" class="go">Anotar mi resultado</button></div>
-<div class="tnote">Arranca con 10 segundos de cuenta regresiva, pita en los últimos 3 segundos de cada tramo y avisa con voz la mitad y el último minuto. Elegí un sonido distinto al de tu compañero. Girá el celular para ver los números grandes. Dejá la app abierta y la pantalla prendida: si la cerrás, el timer se frena.</div>
+<div class="tnote">Arranca con 10 segundos de cuenta regresiva, hace pip pip en el 10, pita en los últimos 3 segundos de cada tramo y avisa con voz la mitad y el último minuto. Elegí un sonido distinto al de tu compañero. Girá el celular para ver los números grandes. Dejá la app abierta y la pantalla prendida: si la cerrás, el timer se frena.</div>
 </div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="clases.js?v=34"></script>
-<script src="profe.js?v=34"></script>
-<script src="gami.js?v=34"></script>
-<script src="app.js?v=34"></script>
-<script src="box.js?v=34"></script>
-<script src="cuotas.js?v=34"></script>
-<script src="extra.js?v=34"></script>
+<script src="clases.js?v=36"></script>
+<script src="profe.js?v=36"></script>
+<script src="gami.js?v=36"></script>
+<script src="marcas.js?v=36"></script>
+<script src="app.js?v=36"></script>
+<script src="timers.js?v=36"></script>
+<script src="box.js?v=36"></script>
+<script src="cuotas.js?v=36"></script>
+<script src="extra.js?v=36"></script>
 </body>
 </html>
